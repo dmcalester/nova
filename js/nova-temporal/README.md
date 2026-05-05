@@ -2,7 +2,7 @@
 
 Custom elements for date, time, duration, and datetime input — built on the [Temporal API](https://tc39.es/proposal-temporal/docs/) for nanosecond-precision UTC operations. ISO 8601 strings are the boundary format (HTML attributes, form submission, serialization); `Temporal.*` objects are the programmatic currency for in-memory work and helper composition.
 
-Requires Temporal API support (Chrome 137+, Firefox 139+) or a polyfill.
+Requires Temporal API support (Chrome 144+, Firefox 139+) or a polyfill.
 
 ## Audience
 
@@ -11,7 +11,7 @@ These components target operating environments where time is precise and consequ
 They are not designed for casual booking flows or consumer-facing date pickers. Locale-aware presentation, calendar popovers, and time-zone selection are out of scope. If your application asks "what date works for you?", reach for a more general-purpose component.
 
 >[!NOTE]
-> Nova’s Temporal implementation explicitly restricts its domain to UTC/Zulu implemented through Temporal’s [PlainDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDateTime) rather than [ZonedDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime) this was intentionally defensive by design. PlainDateTime is less complex. All datetimes in Nova are treated as UTC/Z. In strict mode datetimes without the UTC/Z timezone will throw an error, in fuzzy mode times without timzone will throw a warning
+> Nova’s Temporal implementation explicitly restricts its domain to UTC/Zulu implemented through Temporal’s [PlainDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/PlainDateTime) rather than [ZonedDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime) this was intentionally defensive by design. PlainDateTime is less complex. All datetimes in Nova are treated as UTC/Z.
 
 ## Components
 
