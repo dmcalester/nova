@@ -1,0 +1,1639 @@
+<!DOCTYPE HTML>
+<html>
+	<head>
+		<title>
+Spacecraft Epoch - General Mission Analysis Tool Documentation</title>
+<link rel="alternate" href="https://documentation.help/GMAT/documentation.pdf"  /><link href="page_styles.css" rel="stylesheet" type="text/css"/>
+<link href="/calibreHtmlOutBasicCss.css" type="text/css" rel="stylesheet" />
+<!--<link href="https://arb.parts/opensearch.xml" rel="search" type="application/opensearchdescription+xml" title="Executive Order Search" />-->
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <!--[if lte IE 8]><script src="assets/js/ie/html5shiv.js"></script><![endif]-->
+                <link rel="stylesheet" href="/assets/css/main.css" />
+<link rel="shortcut icon" href="https://documentation.help/favicon.ico">
+                <!--[if lte IE 9]><link rel="stylesheet" href="assets/css/ie9.css" /><![endif]-->
+                <!--[if lte IE 8]><link rel="stylesheet" href="assets/css/ie8.css" /><![endif]-->
+<style>
+.collapse > a{
+  background: #cdf;
+  cursor: pointer;
+  display: block;
+}
+.collapse:focus{
+  outline: none;
+}
+.collapse > div{
+  display: none;
+}
+.collapse:focus div{
+  display: block; 
+}
+</style>
+
+
+        </head>
+        <body>
+
+                <!-- Wrapper -->
+                        <div id="wrapper">
+
+                                <!-- Main -->
+                                        <div id="main">
+                                                <div class="inner">
+
+                                                        <!-- Header -->
+                                                                <header id="header">
+                                                                        <a href="https://documentation.help/" class="logo"><strong>documentation</strong>.HELP!</a> General Mission Analysis Tool Documentation                                                                </header>
+							<!-- Banner -->
+								<section>
+<h1>Spacecraft Epoch</h1>
+<h4>General Mission Analysis Tool</h4>
+									<div class="content">
+			
+                        <div><div class="calibreMain">
+
+  <div class="calibreEbookContent">
+    
+      <div class="calibreEbNavTop">
+        
+          <a href="SpacecraftBallisticMass.html" class="calibreAPrev">previous page</a>
+        
+
+        
+          <a href="SpacecraftHardware.html" class="calibreANext"> next page</a>
+        
+      </div>
+    
+
+    
+  <div class="preface">
+    <a name="SpacecraftEpoch" class="pcalibre1 pcalibre pcalibre2 xref"></a>
+    <div class="preface"></div>
+    <a name="N1F0C6" class="pcalibre1 pcalibre pcalibre2 xref"></a>
+    <div class="preface">
+      <h2 class="title3">
+        <span class="refentrytitle">Spacecraft Epoch</span>
+      </h2>
+      <p class="calibre2">Spacecraft Epoch — The spacecraft epoch</p>
+    </div>
+    <div class="preface">
+      <a name="N1F0D7" class="pcalibre1 pcalibre pcalibre2 xref"></a>
+      <h2 class="title3">Description</h2>
+      <p class="calibre2">The epoch of a <span class="guilabel">Spacecraft </span>is the time and date
+    corresponding to the specified orbit state. See the <a class="pcalibre1 pcalibre pcalibre2 xref" href="SpacecraftOrbitState.html" title="Spacecraft Orbit State"><span>Spacecraft Orbit State</span></a> section for
+    interactions between the epoch, coordinate system, and spacecraft state
+    fields.</p>
+      <p class="calibre2"><span>See Also</span>: <a class="pcalibre1 pcalibre pcalibre2 xref" href="Spacecraft.html" title="Spacecraft"><span>Spacecraft</span></a></p>
+      <div class="caution">
+        <h3 class="title2">Caution</h3>
+        <p class="calibre2">GMAT’s Modified Julian Date (MJD) format differs from that of
+      other software. The Modified Julian format is a constant offset from the
+      full Julian date (JD):</p>
+        <div class="preface">
+          <span>MJD = JD - offset</span>
+        </div>
+        <p class="calibre2">GMAT uses a non-standard offset, as shown in the following
+      table.</p>
+        <div class="preface">
+          <table border="1" class="calibre179">
+            <colgroup class="calibre5">
+              <col width="33%" class="calibre7"/>
+              <col width="33%" class="calibre7"/>
+              <col width="34%" class="calibre7"/>
+            </colgroup>
+            <tbody class="calibre11">
+              <tr class="calibre9">
+                <td class="calibre180">Epoch Type</td>
+                <td class="calibre180">
+                  <span>
+                    <strong class="guilabel">GMAT</strong>
+                  </span>
+                </td>
+                <td class="calibre180">common</td>
+              </tr>
+              <tr class="calibre9">
+                <td class="calibre180">reference epoch</td>
+                <td class="calibre180">
+                  <span>
+                    <strong class="guilabel">05 Jan 1941
+              12:00:00.000</strong>
+                  </span>
+                </td>
+                <td class="calibre180">17 Nov 1858 00:00:00.000</td>
+              </tr>
+              <tr class="calibre9">
+                <td class="calibre180">Modified Julian offset</td>
+                <td class="calibre180">
+                  <span>
+                    <strong class="guilabel">2430000.0</strong>
+                  </span>
+                </td>
+                <td class="calibre180">2400000.5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="preface">
+      <a name="N1F113" class="pcalibre1 pcalibre pcalibre2 xref"></a>
+      <h2 class="title3">Fields</h2>
+      <div class="preface">
+        <table border="1" class="calibre4">
+          <colgroup class="calibre5">
+            <col width="33%" class="calibre7"/>
+            <col width="67%" class="calibre7"/>
+          </colgroup>
+          <thead class="calibre8">
+            <tr class="calibre9">
+              <th class="calibre40">Field</th>
+              <th class="calibre40">Description</th>
+            </tr>
+          </thead>
+          <tbody class="calibre11">
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">DateFormat</span>
+              </td>
+              <td class="calibre36">
+                <p class="calibre2">The time system and format of the
+            <span class="guilabel">Epoch</span> field. In the GUI, this field is called
+            <span class="guilabel">EpochFormat</span>.</p>
+                <div class="preface">
+                  <table border="0" class="variablelist1">
+                    <colgroup class="calibre5">
+                      <col valign="top" class="calibre18"/>
+                      <col class="calibre7"/>
+                    </colgroup>
+                    <tbody class="calibre11">
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Data Type</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">Enumeration</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Allowed Values</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2"><span class="guilabel">A1ModJulian</span>,
+                    <span class="guilabel">TAIModJulian</span>,
+                    <span class="guilabel">UTCModJulian</span>,
+                    <span class="guilabel">TTModJulian</span>,
+                    <span class="guilabel">TDBModJulian</span>,
+                    <span class="guilabel">A1Gregorian</span>,
+                    <span class="guilabel">TAIGregorian</span>,
+                    <span class="guilabel">TTGregorian</span>,
+                    <span class="guilabel">UTCGregorian</span>,
+                    <span class="guilabel">TDBGregorian</span></p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Access</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">set only</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Default Value</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">TAIModJulian</span>
+                          </p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Interfaces</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">GUI, script</p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch</span>
+              </td>
+              <td class="calibre36">
+                <p class="calibre2">The time and date corresponding to the specified
+            orbit state.</p>
+                <div class="preface">
+                  <table border="0" class="variablelist1">
+                    <colgroup class="calibre5">
+                      <col valign="top" class="calibre18"/>
+                      <col class="calibre7"/>
+                    </colgroup>
+                    <tbody class="calibre11">
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Data Type</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">Time</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Allowed Values</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">Gregorian: <code class="code">04 Oct 1957
+                    12:00:00.000</code> &lt;= <span class="guilabel">Epoch</span>
+                    &lt;= <code class="code">28 Feb 2100 00:00:00.000</code></p>
+                          <p class="calibre2">Modified Julian: <strong class="guilabel"><code class="code">6116.0</code></strong> &lt;=
+                    <span class="guilabel">Epoch</span> &lt;=
+                    <strong class="guilabel"><code class="code">58127.5</code></strong></p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Access</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">set only</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Default Value</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">21545</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Interfaces</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">GUI, script</p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">A1ModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the A.1 system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21545.00000039794</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">Days</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.A1ModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The spacecraft orbit epoch in the A.1 system and the
+            Modified Julian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21545.00000039794</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">Days</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">none</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">CurrA1MJD</span>
+              </td>
+              <td class="calibre36">
+                <p class="calibre2">
+                  <span>
+                    <em class="calibre3">This field has been deprecated and should
+            no longer be used.</em>
+                  </span>
+                </p>
+                <p class="calibre2">The current epoch in the
+            <span class="guilabel">A1ModJulian</span> format. This field can only be
+            used within the mission sequence.</p>
+                <div class="preface">
+                  <table border="0" class="variablelist1">
+                    <colgroup class="calibre5">
+                      <col valign="top" class="calibre18"/>
+                      <col class="calibre7"/>
+                    </colgroup>
+                    <tbody class="calibre11">
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Data Type</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">Time</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Allowed Values</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2"><strong class="guilabel"><code class="code">6116.0</code></strong> &lt;=
+                    <span class="guilabel">CurrA1MJD</span> &lt;=
+                    <strong class="guilabel"><code class="code">58127.5</code></strong></p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Access</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">get, set (mission sequence only)</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Default Value</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">converted equivalent of 21545 Modified Julian
+                    (TAI)</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">Interfaces</span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">script only</p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">A1Gregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the A.1 system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 12:00:00.034</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">N/A</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">TAIGregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TAI system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 12:00:00.000</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">Gregorian date</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">TAIModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TAI system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See<span class="guilabel"> Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21545</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See A1ModJulian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">TDBGregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TDB system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 12:00:32.184</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See A1Gregorian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">TDBModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft </span>orbit epoch in
+            the TDB system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21545.00037249916</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See A1ModJulian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">TTGregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TT system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 12:00:32.184</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See A1Gregorian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">TTModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TT system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21545.0003725</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See A1ModJulian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">UTCGregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the UTC system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 11:59:28.000</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See A1Gregorian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">UTCModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the UTC system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get (mission sequence only)</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21544.99962962963</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See A1ModJulian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.A1Gregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the A.1 system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 12:00:00.034</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">N/A</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.TAIGregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2">The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TAI system and the Gregorian format.</p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">DefaultValue</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 12:00:00.000</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.TAIModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TAI system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch.A1ModJulian</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21545</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See Epoch.A1ModJulian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.TDBGregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TDB system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 12:00:32.184</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See Epoch.A1Gregorian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.TDBModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span>orbit epoch in
+            the TDB system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21545.00037249916</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See Epoch.A1ModJulian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.TTGregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the TT system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 12:00:32.184</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See Epoch.A1Gregorian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.TTModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span>orbit epoch in
+            the TT system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21545.0003725</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See Epoch.A1ModJulian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.UTCGregorian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span>orbit epoch in
+            the UTC system and the Gregorian format. </p> <div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">set, get</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">01 Jan 2000 11:59:28.000</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See Epoch.A1Gregorian</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">
+                <span class="guilabel">Epoch.UTCModJulian</span>
+              </td>
+              <td class="calibre36"><p class="calibre2"> The <span class="guilabel">Spacecraft</span> orbit epoch in
+            the UTC system and the Modified Julian format. </p>
+<div class="preface"><table border="0" class="variablelist1"><colgroup class="calibre5"><col valign="top" class="calibre18"/><col class="calibre7"/></colgroup><tbody class="calibre11"><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Data Type</span></p></td><td class="calibre120"><p class="calibre2">String</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Allowed Values</span></p></td><td class="calibre120"><p class="calibre2">Range</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Access</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Default Value</span></p></td><td class="calibre120"><p class="calibre2">21544.99962962963</p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Units</span></p></td><td class="calibre120"><p class="calibre2">See <span class="guilabel">Epoch.A1ModJulian</span></p></td></tr><tr class="calibre9"><td class="calibre120"><p class="calibre2"><span class="guilabel">Interfaces</span></p></td><td class="calibre120"><p class="calibre2">GUI, script</p></td></tr></tbody></table></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="preface">
+      <a name="N1F5C3" class="pcalibre1 pcalibre pcalibre2 xref"></a>
+      <h2 class="title3">GUI</h2>
+      <div class="preface">
+        <div class="mediaobject">
+          <table border="0" summary="manufactured viewport for HTML img" width="100%" class="calibre23">
+            <tr class="calibre15">
+              <td class="calibre24">
+                <img src="Resource_SpacecraftOrbit_Default.png" class="calibre41"/>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <p class="calibre2">A change in <span class="guilabel">EpochFormat</span> causes an immediate
+    update to <span class="guilabel">Epoch</span> to reflect the chosen time system and
+    format.</p>
+    </div>
+    <div class="preface">
+      <a name="N1F5D7" class="pcalibre1 pcalibre pcalibre2 xref"></a>
+      <h2 class="title3">Remarks</h2>
+      <p class="calibre2">GMAT supports five time systems or scales and two formats:</p>
+      <div class="preface">
+        <table border="1" class="calibre4">
+          <colgroup class="calibre5">
+            <col width="50%" class="calibre7"/>
+            <col width="50%" class="calibre7"/>
+          </colgroup>
+          <tbody class="calibre11">
+            <tr class="calibre9">
+              <td class="calibre36">A.1</td>
+              <td class="calibre36">USNO atomic time; GMAT’s internal time system</td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">TAI</td>
+              <td class="calibre36">International Atomic Time</td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">TDB</td>
+              <td class="calibre36">Barycentric Dynamical Time</td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">TT</td>
+              <td class="calibre36">Terrestrial Time</td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">UTC</td>
+              <td class="calibre36">Coordinated Universal Time</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="preface">
+        <table border="1" class="calibre4">
+          <colgroup class="calibre5">
+            <col width="50%" class="calibre7"/>
+            <col width="50%" class="calibre7"/>
+          </colgroup>
+          <tbody class="calibre11">
+            <tr class="calibre9">
+              <td class="calibre36">Gregorian</td>
+              <td class="calibre36">
+                <p class="calibre2">Text with the following format: <code class="code">dd mmm yyyy
+            HH:MM:SS.FFF</code></p>
+                <div class="preface">
+                  <table border="0" class="variablelist1">
+                    <colgroup class="calibre5">
+                      <col valign="top" class="calibre18"/>
+                      <col class="calibre7"/>
+                    </colgroup>
+                    <tbody class="calibre11">
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">
+                              <code class="code">dd</code>
+                            </span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">two-digit day of month</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">
+                              <code class="code">mmm</code>
+                            </span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">first three letters of month</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">
+                              <code class="code">yyyy</code>
+                            </span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">four-digit year</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">
+                              <code class="code">HH</code>
+                            </span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">two-digit hour</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">
+                              <code class="code">MM</code>
+                            </span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">two-digit minute</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">
+                              <code class="code">SS</code>
+                            </span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">two-digit second</p>
+                        </td>
+                      </tr>
+                      <tr class="calibre9">
+                        <td class="calibre120">
+                          <p class="calibre2">
+                            <span class="guilabel">
+                              <code class="code">FFF</code>
+                            </span>
+                          </p>
+                        </td>
+                        <td class="calibre120">
+                          <p class="calibre2">three-digit fraction of second</p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <tr class="calibre9">
+              <td class="calibre36">Modified Julian</td>
+              <td class="calibre36">Floating-point number of days from a reference epoch. In
+            GMAT, the reference epoch is 05 Jan 1941 12:00:00.000 (JD
+            2430000.0).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="calibre2">The epoch can be set in multiple ways. The default method is to set
+    the <span class="guilabel">DateFormat</span> field to the desired time system and
+    format, then set the <span class="guilabel">Epoch</span> field to the desired
+    epoch. This method cannot be used to get the epoch value, such as on the
+    right-hand side of an assignment statement.</p>
+      <pre class="programlisting">
+        <code class="code">aSat.DateFormat = UTCGregorian
+aSat.Epoch = '18 May 2012 12:00:00.000'</code>
+      </pre>
+      <p class="calibre2">An alternate method is to specify the
+    <span class="guilabel">DateFormat</span> in the parameter name. This method works
+    in both “get” and “set” modes.</p>
+      <pre class="programlisting">
+        <code class="code">aSat.Epoch.UTCGregorian = '18 May 2012 12:00:00.000'
+Report aReport aSat.Epoch.UTCGregorian</code>
+      </pre>
+      <p class="calibre2">A third method can be used in “get” mode everywhere, but in “set”
+    mode only in the mission sequence (i.e. after the
+    <span class="guilabel">BeginMissionSequence</span> command).</p>
+      <pre class="programlisting">
+        <code class="code">aSat.UTCGregorian = '18 May 2012 12:00:00.000'
+Report aReport aSat.UTCGregorian</code>
+      </pre>
+      <p class="calibre2">GMAT uses the A.1 time system in the Modified Julian format for its
+    internal calculations. The system converts all other systems and formats
+    on input and again at output.</p>
+      <div class="preface">
+        <a name="N1F659" class="pcalibre1 pcalibre pcalibre2 xref"></a>
+        <h3 class="title2">Leap Seconds</h3>
+        <p class="calibre2">When converting to and from the UTC time system, GMAT includes
+      leap seconds as appropriate, according to the
+      <code class="code">tai-utc.dat</code> data file from the IERS. This file
+      contains the conversion between TAI and UTC, including all leap seconds
+      that have been added or announced.</p>
+        <p class="calibre2">GMAT applies the leap second as the last second before the date
+      listed in the <code class="code">tai-utc.dat</code> file, which historically
+      has been either January 1 or July 1. In the Gregorian date format, the
+      leap second appears as a “60<sup class="calibre125">th</sup> second”: for
+      example, “31 Dec 2008 23:59:60.000”. From the International Astronomical
+      Union's Standards of Fundamental Astronomy "SOFA Time Scale and Calendar
+      Tools" documentation: "<span><em class="calibre3">Note that UTC has to be expressed as
+      hours, minutes and seconds (or at least in seconds in a given day) if
+      leap seconds are to be taken into account in the correct
+      manner</em></span>. In particular, it is inappropriate to express UTC as
+      a Julian Date, because there will be an ambiguity during a leap second
+      so that for example 1994 June 30 23:59:60:0 and 1994 July 1 00:00:00:0
+      would both come out as MJD 49534.00000 and because subtracting two such
+      JDs would not yield the correct interval in cases that contain leap
+      seconds." For this reason, we discourage use of the UTC modified Julian
+      system, and recommend using UTC Gregorian when a UTC time system is
+      required. </p>
+        <p class="calibre2">For epochs prior to the first entry in the leap-second file, the
+      UTC and TAI time systems are considered identical (i.e. zero leap
+      seconds are added). For epochs after the last entry, the leap second
+      count from the last entry is used.</p>
+        <p class="calibre2">The <code class="code">tai-utc.dat</code> file is periodically updated
+      by the IERS when new leap seconds are announced. The latest version of
+      this file can always be found at <a class="pcalibre1 pcalibre pcalibre2 xref" href="http://maia.usno.navy.mil/ser7/tai-utc.dat" target="_top"><code class="code">http://maia.usno.navy.mil/ser7/tai-utc.dat</code></a>.
+      To replace it, download the latest version and replace GMAT’s file in
+      the location
+      <code class="code"><em class="calibre3"/></code><code class="code">&lt;GMAT&gt;</code>/data/time/tai-utc.dat,
+      where <code class="code"><em class="calibre3"/></code><code class="code">&lt;GMAT&gt;</code> is
+      the install directory of GMAT on your system.</p>
+      </div>
+    </div>
+    <div class="preface">
+      <a name="N1F681" class="pcalibre1 pcalibre pcalibre2 xref"></a>
+      <h2 class="title3">Examples</h2>
+      <div class="preface">
+        <p class="calibre2">Setting the epoch for propagation</p>
+        <pre class="programlisting">
+          <code class="code">Create Spacecraft aSat
+aSat.DateFormat = TAIModJulian
+aSat.Epoch = 25562.5
+
+Create ForceModel aFM
+Create Propagator aProp
+aProp.FM = aFM
+
+BeginMissionSequence
+Propagate aProp(aSat) {aSat.ElapsedDays = 1}</code>
+        </pre>
+      </div>
+      <div class="preface">
+        <p class="calibre2">Plotting and reporting the epoch (syntax #1)</p>
+        <pre class="programlisting">
+          <code class="code">Create Spacecraft aSat
+aSat.DateFormat = A1Gregorian
+aSat.Epoch = '12 Jul 2015 08:21:45.921'
+
+Create XYPlot aPlot
+aPlot.XVariable = aSat.UTCModJulian
+aPlot.YVariables = aSat.Earth.Altitude
+
+Create Report aReport
+aReport.Add = {aSat.UTCGregorian, aSat.EarthMJ2000Eq.ECC}</code>
+        </pre>
+      </div>
+      <div class="preface">
+        <p class="calibre2">Plotting and reporting the epoch (syntax #2)</p>
+        <pre class="programlisting">
+          <code class="code">Create Spacecraft aSat
+aSat.DateFormat = TTGregorian
+aSat.Epoch = '01 Dec 1978 00:00:00.000'
+
+Create XYPlot aPlot
+aPlot.XVariable = aSat.Epoch.TTModJulian
+aPlot.YVariables = aSat.Earth.RMAG
+
+Create Report aReport
+aReport.Add = {aSat.Epoch.A1Gregorian, aSat.Earth.RMAG}</code>
+        </pre>
+      </div>
+    </div>
+  </div>
+
+
+  </div>
+
+  
+  <div class="calibreEbNav">
+    
+      <a href="SpacecraftBallisticMass.html" class="calibreAPrev">previous page</a>
+    
+
+    <a href="./" class="calibreAHome"> start</a>
+
+    
+      <a href="SpacecraftHardware.html" class="calibreANext"> next page</a>
+    
+  </div>
+
+</div>
+
+</table>
+</div>
+								</section>
+
+
+							<!-- Section
+								<section>
+									<header class="major">
+										<h2>Ipsum sed dolor</h2>
+									</header>
+									<div class="posts">
+										<article>
+											<a href="#" class="image"><img src="images/pic01.jpg" alt="" /></a>
+											<h3>Interdum aenean</h3>
+											<p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore. Proin aliquam facilisis ante interdum. Sed nulla amet lorem feugiat tempus aliquam.</p>
+											<ul class="actions">
+												<li><a href="#" class="button">More</a></li>
+											</ul>
+										</article>
+										<article>
+											<a href="#" class="image"><img src="images/pic02.jpg" alt="" /></a>
+											<h3>Nulla amet dolore</h3>
+											<p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore. Proin aliquam facilisis ante interdum. Sed nulla amet lorem feugiat tempus aliquam.</p>
+											<ul class="actions">
+												<li><a href="#" class="button">More</a></li>
+											</ul>
+										</article>
+										<article>
+											<a href="#" class="image"><img src="images/pic03.jpg" alt="" /></a>
+											<h3>Tempus ullamcorper</h3>
+											<p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore. Proin aliquam facilisis ante interdum. Sed nulla amet lorem feugiat tempus aliquam.</p>
+											<ul class="actions">
+												<li><a href="#" class="button">More</a></li>
+											</ul>
+										</article>
+										<article>
+											<a href="#" class="image"><img src="images/pic04.jpg" alt="" /></a>
+											<h3>Sed etiam facilis</h3>
+											<p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore. Proin aliquam facilisis ante interdum. Sed nulla amet lorem feugiat tempus aliquam.</p>
+											<ul class="actions">
+												<li><a href="#" class="button">More</a></li>
+											</ul>
+										</article>
+										<article>
+											<a href="#" class="image"><img src="images/pic05.jpg" alt="" /></a>
+											<h3>Feugiat lorem aenean</h3>
+											<p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore. Proin aliquam facilisis ante interdum. Sed nulla amet lorem feugiat tempus aliquam.</p>
+											<ul class="actions">
+												<li><a href="#" class="button">More</a></li>
+											</ul>
+										</article>
+										<article>
+											<a href="#" class="image"><img src="images/pic06.jpg" alt="" /></a>
+											<h3>Amet varius aliquam</h3>
+											<p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore. Proin aliquam facilisis ante interdum. Sed nulla amet lorem feugiat tempus aliquam.</p>
+											<ul class="actions">
+												<li><a href="#" class="button">More</a></li>
+											</ul>
+										</article>
+									</div>
+								</section>
+								-->
+						</div>
+					</div>
+
+				<!-- Sidebar -->
+
+                               <!-- Sidebar -->
+                                        <div id="sidebar">
+                                                <div class="inner">
+                                                        <!-- Search 
+                                                                <section id="search" class="alt">
+                                                                                <form method="get" action="https://arb.parts/eo-search.php">
+                                                                                <input type="text" name="executiveorder" id="eo" placeholder="E.O. Number" />
+                                                                                <input type="submit" value="Search E.O." /></form>
+
+                                                                </section>
+							-->
+                                                        <!-- Menu -->
+                                                                <nav id="menu">
+                                                                        <header class="major">
+                                                                                <h2>Menu</h2>
+                                                                        </header>
+                                                                        <ul>
+                                                                                <li><a href="https://documentation.help/">Homepage</a></li> <!--
+                                                                                <li>
+                                                                                        <span class="opener">Approved Vehicles</span>
+                                                                                        <ul>
+                                                                                                <li><a href="#">Motorcycles</a></li>
+                                                                                                <li><a href="#">On-Road Vehicles</a></li>
+                                                                                                <li><a href="#">Off-Road Vehicles</a></li>
+                                                                                                <li><a href="#">Compression Engines</a></li>
+                                                                                        </ul>
+                                                                                </li>
+										
+                                                                                <li><a href="https://arb.parts/Contact-Us">Contact Us</a></li>
+                                                                                <li><a href="https://arb.parts/About-Us">About Us</a></li> -->
+                                                                        </ul>
+								<div><div class="calibreTocIndex">
+        <h2> Table of contents</h2>
+        <div>
+  <ul>
+    <li>
+      <a href="Preface.html">Documentation Overview</a>
+    </li>
+    <li>
+      <a href="Preface.html#Preface_UsingGmat">Using GMAT</a>
+    </li>
+    <li>
+      <a href="Preface.html#N10057">Tutorials</a>
+    </li>
+    <li>
+      <a href="Preface.html#N10095">Reference Guide</a>
+    </li>
+    <li>
+      <a href="UsingGmat.html">Using GMAT</a>
+    </li>
+    <li>
+      <a href="WelcomeToGmat.html">Welcome to GMAT</a>
+    </li>
+    <li>
+      <a href="WelcomeToGmat.html#N10123">Milestones and Accomplishments</a>
+    </li>
+    <li>
+      <a href="WelcomeToGmat.html#N1013B">Features Overview</a>
+    </li>
+    <li>
+      <a href="WelcomeToGmat.html#N101CD">Heritage</a>
+    </li>
+    <li>
+      <a href="WelcomeToGmat.html#N101D2">Licensing</a>
+    </li>
+    <li>
+      <a href="WelcomeToGmat.html#N101D7">Platform Support</a>
+    </li>
+    <li>
+      <a href="WelcomeToGmat.html#N101EB">Component Status</a>
+    </li>
+    <li>
+      <a href="WelcomeToGmat.html#N10247">Contributors</a>
+    </li>
+    <li>
+      <a href="GettingStarted.html">Getting Started</a>
+    </li>
+    <li>
+      <a href="GettingStarted.html#Installation">Installation</a>
+    </li>
+    <li>
+      <a href="GettingStarted.html#RunningGmat">Running GMAT</a>
+    </li>
+    <li>
+      <a href="GettingStarted.html#SampleMissions">Sample Missions</a>
+    </li>
+    <li>
+      <a href="GettingStarted.html#GettingHelp">Getting Help</a>
+    </li>
+    <li>
+      <a href="TourOfGmat.html">Tour of GMAT</a>
+    </li>
+    <li>
+      <a href="TourOfGmat.html#UserInterfaces">User Interfaces Overview</a>
+    </li>
+    <li>
+      <a href="TourOfGmat.html#ResourceTree">Resources Tree</a>
+    </li>
+    <li>
+      <a href="TourOfGmat.html#MissionTree">Mission Tree</a>
+    </li>
+    <li>
+      <a href="TourOfGmat.html#CommandSummary">Command Summary</a>
+    </li>
+    <li>
+      <a href="TourOfGmat.html#Output">Output Tree</a>
+    </li>
+    <li>
+      <a href="TourOfGmat.html#ScriptEditor">Script Editor</a>
+    </li>
+    <li>
+      <a href="ConfiguringGmat.html">Configuring GMAT</a>
+    </li>
+    <li>
+      <a href="ConfiguringGmat.html#N10C1D">File Structure</a>
+    </li>
+    <li>
+      <a href="ConfiguringGmat.html#ConfiguringGmat_DataFiles">Configuring Data Files</a>
+    </li>
+    <li>
+      <a href="Tutorials.html">Tutorials</a>
+    </li>
+    <li>
+      <a href="SimulatingAnOrbit.html">Simulating an Orbit</a>
+    </li>
+    <li>
+      <a href="SimulatingAnOrbit.html#N10DF4">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="SimulatingAnOrbit.html#N10E22">Configure the Spacecraft</a>
+    </li>
+    <li>
+      <a href="SimulatingAnOrbit.html#N10EFA">Configure the Propagator</a>
+    </li>
+    <li>
+      <a href="SimulatingAnOrbit.html#N10FE0">Configure the Propagate Command</a>
+    </li>
+    <li>
+      <a href="SimulatingAnOrbit.html#N1104D">Run and Analyze the Results</a>
+    </li>
+    <li>
+      <a href="SimpleOrbitTransfer.html">Simple Orbit Transfer</a>
+    </li>
+    <li>
+      <a href="SimpleOrbitTransfer.html#N110DE">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="SimpleOrbitTransfer.html#N11104">Configure Maneuvers, Differential Corrector, and Graphics</a>
+    </li>
+    <li>
+      <a href="SimpleOrbitTransfer.html#N111D5">Configure the Mission Sequence</a>
+    </li>
+    <li>
+      <a href="SimpleOrbitTransfer.html#N114B6">Run the Mission</a>
+    </li>
+    <li>
+      <a href="Tut_TargetFiniteBurn.html">Target Finite Burn to Raise Apogee</a>
+    </li>
+    <li>
+      <a href="Tut_TargetFiniteBurn.html#N11521">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="Tut_TargetFiniteBurn.html#N11555">Create and Configure Spacecraft Hardware and Finite Burn</a>
+    </li>
+    <li>
+      <a href="Tut_TargetFiniteBurn.html#N116E0">Create the Differential Corrector and Target Control Variable</a>
+    </li>
+    <li>
+      <a href="Tut_TargetFiniteBurn.html#N11752">Configure the Mission Sequence</a>
+    </li>
+    <li>
+      <a href="Tut_TargetFiniteBurn.html#N11991">Run the Mission</a>
+    </li>
+    <li>
+      <a href="Mars_B_Plane_Targeting.html">Mars B-Plane Targeting</a>
+    </li>
+    <li>
+      <a href="Mars_B_Plane_Targeting.html#N11A53">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="Mars_B_Plane_Targeting.html#N11AB9">Configure Fuel Tank, Spacecraft properties, Maneuvers, Propagators, Differential Corrector, Coordinate Systems and Graphics</a>
+    </li>
+    <li>
+      <a href="Mars_B_Plane_Targeting.html#N120C8">Configure the Mission Sequence</a>
+    </li>
+    <li>
+      <a href="Mars_B_Plane_Targeting.html#N12543">Run the Mission with first Target Sequence</a>
+    </li>
+    <li>
+      <a href="Mars_B_Plane_Targeting.html#N128EA">Run the Mission with first and second Target Sequences</a>
+    </li>
+    <li>
+      <a href="OptimalLunarFlyby.html">Optimal Lunar Flyby using Multiple Shooting</a>
+    </li>
+    <li>
+      <a href="OptimalLunarFlyby.html#N129DB">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="OptimalLunarFlyby.html#N12A58">Configure Coordinate Systems, Spacecraft, Optimizer, Propagators, Maneuvers, Variables, and Graphics</a>
+    </li>
+    <li>
+      <a href="OptimalLunarFlyby.html#N12B3E">Configure the Mission Sequence</a>
+    </li>
+    <li>
+      <a href="OptimalLunarFlyby.html#N12C53">Design the Trajectory</a>
+    </li>
+    <li>
+      <a href="Tut_UsingGMATFunctions.html">Mars B-Plane Targeting Using GMAT Functions</a>
+    </li>
+    <li>
+      <a href="Tut_UsingGMATFunctions.html#N12D67">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="Tut_UsingGMATFunctions.html#N12DE7">Configure Fuel Tank, Spacecraft properties, Maneuvers, Propagators, Differential Corrector, Coordinate Systems and Graphics</a>
+    </li>
+    <li>
+      <a href="Tut_UsingGMATFunctions.html#N13481">Configure the Mission Sequence</a>
+    </li>
+    <li>
+      <a href="Tut_UsingGMATFunctions.html#N135C2">Run the Mission with first Target Sequence</a>
+    </li>
+    <li>
+      <a href="Tut_UsingGMATFunctions.html#N138FE">Run the Mission with first and second Target Sequences</a>
+    </li>
+    <li>
+      <a href="Tut_EventLocation.html">Finding Eclipses and Station Contacts</a>
+    </li>
+    <li>
+      <a href="Tut_EventLocation.html#N139C5">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="Tut_EventLocation.html#N139EE">Load the Mission</a>
+    </li>
+    <li>
+      <a href="Tut_EventLocation.html#N13A26">Configure GMAT for Event Location</a>
+    </li>
+    <li>
+      <a href="Tut_EventLocation.html#N13AF3">Configure and Run the Eclipse Locator</a>
+    </li>
+    <li>
+      <a href="Tut_EventLocation.html#N13BA9">Configure and Run the Contact Locator</a>
+    </li>
+    <li>
+      <a href="Tut_EventLocation.html#N13CD6">Further Exercises</a>
+    </li>
+    <li>
+      <a href="Tut_ElectricPropulsion.html">Electric Propulsion</a>
+    </li>
+    <li>
+      <a href="Tut_ElectricPropulsion.html#N13D26">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="Tut_ElectricPropulsion.html#N13D4E">Create and Configure Spacecraft Hardware and Finite Burn</a>
+    </li>
+    <li>
+      <a href="Tut_ElectricPropulsion.html#N13EFC">Configure the Mission Sequence</a>
+    </li>
+    <li>
+      <a href="Tut_ElectricPropulsion.html#N13F73">Run the Mission</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html">Simulate DSN Range and Doppler Data</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#N13FB0">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#Create_and_configure_the_spacecraft_spacecraft_transponder_and_related_parameters">Create and configure the spacecraft, spacecraft transponder, and related parameters</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#Create_and_configure_the_Ground_Station_and_related_parameters">Create and configure the Ground Station and related parameters</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#Define_the_types_of_measurements_to_be_simulated">Define the types of measurements to be simulated</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#Create_and_configure_Force_model_and_propagator">Create and configure Force model and propagator</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#Create_and_configure_Simulator_object">Create and configure Simulator object</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#Run_the_mission_and_analyze_the_results">Run the mission and analyze the results</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#Create_Realistic_GMD">Create a more realistic GMAT Measurement Data (GMD)</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#N1444F">References</a>
+    </li>
+    <li>
+      <a href="Tut_Simulate_DSN_Range_and_Doppler_Data.html#Appendix_A_Determination_of_Measurement_Noise_Values">Appendix A – Determination of Measurement Noise Values</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html">Orbit Estimation using DSN Range and Doppler Data</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#N14CA4">Objective and Overview</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Create_and_configure_the_spacecraft_spacecraft_transponder_and_related_parameters">Create and configure the spacecraft, spacecraft transponder, and related parameters</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Create_and_configure_the_Ground_Station_and_related_parameters">Create and configure the Ground Station and related parameters</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Define_the_types_of_measurements_that_will_be_processed">Define the types of measurements that will be processed</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Create_and_configure_Force_model_and_propagator">Create and configure Force model and propagator</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Create_and_configure_BatchEstimatorInv_object">Create and configure BatchEstimatorInv object</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Run_the_mission_and_analyze_the_results">Run the mission and analyze the results</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#N15113">References</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Appendix_A">Appendix A – GMAT Message Window Output</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Appendix_B">Appendix B – Zeroth Iteration Plots of Observation Residuals</a>
+    </li>
+    <li>
+      <a href="Orbit_Estimation_using_DSN_Range_and_Doppler_Data.html#DSN_Estimation_Appendix_C">Appendix C – First Iteration Plots of Observation Residuals</a>
+    </li>
+    <li>
+      <a href="RefGuide.html">Reference Guide</a>
+    </li>
+    <li>
+      <a href="Resources.html">Resources</a>
+    </li>
+    <li>
+      <a href="AcceptFilter.html">AcceptFilter</a>
+    </li>
+    <li>
+      <a href="Antenna.html">Antenna</a>
+    </li>
+    <li>
+      <a href="Array.html">Array</a>
+    </li>
+    <li>
+      <a href="Barycenter.html">Barycenter</a>
+    </li>
+    <li>
+      <a href="BatchEstimatorInv.html">BatchEstimatorInv</a>
+    </li>
+    <li>
+      <a href="CelestialBody.html">CelestialBody</a>
+    </li>
+    <li>
+      <a href="CoordinateSystem.html">CoordinateSystem</a>
+    </li>
+    <li>
+      <a href="ContactLocator.html">ContactLocator</a>
+    </li>
+    <li>
+      <a href="DifferentialCorrector.html">DifferentialCorrector</a>
+    </li>
+    <li>
+      <a href="ElectricTank.html">ElectricTank</a>
+    </li>
+    <li>
+      <a href="ElectricThruster.html">ElectricThruster</a>
+    </li>
+    <li>
+      <a href="EclipseLocator.html">EclipseLocator</a>
+    </li>
+    <li>
+      <a href="EphemerisFile.html">EphemerisFile</a>
+    </li>
+    <li>
+      <a href="ErrorModel.html">ErrorModel</a>
+    </li>
+    <li>
+      <a href="FileInterface.html">FileInterface</a>
+    </li>
+    <li>
+      <a href="FiniteBurn.html">FiniteBurn</a>
+    </li>
+    <li>
+      <a href="FminconOptimizer.html">FminconOptimizer</a>
+    </li>
+    <li>
+      <a href="ForceModel.html">ForceModel</a>
+    </li>
+    <li>
+      <a href="Formation.html">Formation</a>
+    </li>
+    <li>
+      <a href="FuelTank.html">ChemicalTank</a>
+    </li>
+    <li>
+      <a href="GmatFunction.html">GMATFunction</a>
+    </li>
+    <li>
+      <a href="GroundStation.html">GroundStation</a>
+    </li>
+    <li>
+      <a href="GroundTrackPlot.html">GroundTrackPlot</a>
+    </li>
+    <li>
+      <a href="ImpulsiveBurn.html">ImpulsiveBurn</a>
+    </li>
+    <li>
+      <a href="LibrationPoint.html">LibrationPoint</a>
+    </li>
+    <li>
+      <a href="MatlabFunction.html">MatlabFunction</a>
+    </li>
+    <li>
+      <a href="NuclearPowerSystem.html">NuclearPowerSystem</a>
+    </li>
+    <li>
+      <a href="OrbitView.html">OrbitView</a>
+    </li>
+    <li>
+      <a href="Propagator.html">Propagator</a>
+    </li>
+    <li>
+      <a href="Receiver.html">Receiver</a>
+    </li>
+    <li>
+      <a href="RejectFilter.html">RejectFilter</a>
+    </li>
+    <li>
+      <a href="ReportFile.html">ReportFile</a>
+    </li>
+    <li>
+      <a href="Simulator.html">Simulator</a>
+    </li>
+    <li>
+      <a href="SNOPTOptimizer.html">SNOPT</a>
+    </li>
+    <li>
+      <a href="SolarPowerSystem.html">SolarPowerSystem</a>
+    </li>
+    <li>
+      <a href="SolarSystem.html">SolarSystem</a>
+    </li>
+    <li>
+      <a href="Spacecraft.html">Spacecraft</a>
+    </li>
+    <li>
+      <a href="SpacecraftAttitude.html">Spacecraft Attitude</a>
+    </li>
+    <li>
+      <a href="SpacecraftBallisticMass.html">Spacecraft Ballistic/Mass Properties</a>
+    </li>
+    <li>
+      <a href="SpacecraftEpoch.html">Spacecraft Epoch</a>
+    </li>
+    <li>
+      <a href="SpacecraftHardware.html">Spacecraft Hardware</a>
+    </li>
+    <li>
+      <a href="SpacecraftNavigation.html">Spacecraft Navigation</a>
+    </li>
+    <li>
+      <a href="SpacecraftOrbitState.html">Spacecraft Orbit State</a>
+    </li>
+    <li>
+      <a href="SpacecraftVisualizationProperties.html">Spacecraft Visualization Properties</a>
+    </li>
+    <li>
+      <a href="String.html">String</a>
+    </li>
+    <li>
+      <a href="TrackingFileSet.html">TrackingFileSet</a>
+    </li>
+    <li>
+      <a href="Transmitter.html">Transmitter</a>
+    </li>
+    <li>
+      <a href="Transponder.html">Transponder</a>
+    </li>
+    <li>
+      <a href="Thruster.html">ChemicalThruster</a>
+    </li>
+    <li>
+      <a href="Variable.html">Variable</a>
+    </li>
+    <li>
+      <a href="VF13ad.html">VF13ad</a>
+    </li>
+    <li>
+      <a href="XYPlot.html">XYPlot</a>
+    </li>
+    <li>
+      <a href="Yukon.html">Yukon</a>
+    </li>
+    <li>
+      <a href="Commands.html">Commands</a>
+    </li>
+    <li>
+      <a href="Achieve.html">Achieve</a>
+    </li>
+    <li>
+      <a href="Assignment.html">Assignment (=)</a>
+    </li>
+    <li>
+      <a href="BeginFiniteBurn.html">BeginFiniteBurn</a>
+    </li>
+    <li>
+      <a href="BeginMissionSequence.html">BeginMissionSequence</a>
+    </li>
+    <li>
+      <a href="BeginScript.html">BeginScript</a>
+    </li>
+    <li>
+      <a href="CallGmatFunction.html">CallGmatFunction</a>
+    </li>
+    <li>
+      <a href="CallMatlabFunction.html">CallMatlabFunction</a>
+    </li>
+    <li>
+      <a href="CallPythonFunction.html">CallPythonFunction</a>
+    </li>
+    <li>
+      <a href="ClearPlot.html">ClearPlot</a>
+    </li>
+    <li>
+      <a href="CommandEcho.html">CommandEcho</a>
+    </li>
+    <li>
+      <a href="EndFiniteBurn.html">EndFiniteBurn</a>
+    </li>
+    <li>
+      <a href="FindEvents.html">FindEvents</a>
+    </li>
+    <li>
+      <a href="For.html">For</a>
+    </li>
+    <li>
+      <a href="GetEphemStates_Function.html">GetEphemStates()</a>
+    </li>
+    <li>
+      <a href="Global.html">Global</a>
+    </li>
+    <li>
+      <a href="If.html">If</a>
+    </li>
+    <li>
+      <a href="Maneuver.html">Maneuver</a>
+    </li>
+    <li>
+      <a href="MarkPoint.html">MarkPoint</a>
+    </li>
+    <li>
+      <a href="Minimize.html">Minimize</a>
+    </li>
+    <li>
+      <a href="NonlinearConstraint.html">NonlinearConstraint</a>
+    </li>
+    <li>
+      <a href="Optimize.html">Optimize</a>
+    </li>
+    <li>
+      <a href="PenUpPenDown.html">PenUpPenDown</a>
+    </li>
+    <li>
+      <a href="Propagate.html">Propagate</a>
+    </li>
+    <li>
+      <a href="Report.html">Report</a>
+    </li>
+    <li>
+      <a href="RunEstimator.html">RunEstimator</a>
+    </li>
+    <li>
+      <a href="RunSimulator.html">RunSimulator</a>
+    </li>
+    <li>
+      <a href="Set.html">Set</a>
+    </li>
+    <li>
+      <a href="Stop.html">Stop</a>
+    </li>
+    <li>
+      <a href="Target.html">Target</a>
+    </li>
+    <li>
+      <a href="Toggle.html">Toggle</a>
+    </li>
+    <li>
+      <a href="Vary.html">Vary</a>
+    </li>
+    <li>
+      <a href="While.html">While</a>
+    </li>
+    <li>
+      <a href="Write.html">Write</a>
+    </li>
+    <li>
+      <a href="System.html">System</a>
+    </li>
+    <li>
+      <a href="CalculationParameters.html">Calculation Parameters</a>
+    </li>
+    <li>
+      <a href="Color.html">Color</a>
+    </li>
+    <li>
+      <a href="CommandLine.html">Command-Line Usage</a>
+    </li>
+    <li>
+      <a href="IncludeMacro.html">#Include Macro</a>
+    </li>
+    <li>
+      <a href="KeyboardShortcuts.html">Keyboard Shortcuts</a>
+    </li>
+    <li>
+      <a href="MatlabInterface.html">MATLAB Interface</a>
+    </li>
+    <li>
+      <a href="PythonInterface.html">Python Interface</a>
+    </li>
+    <li>
+      <a href="ScriptLanguage.html">Script Language</a>
+    </li>
+    <li>
+      <a href="StartupFile.html">Startup File</a>
+    </li>
+    <li>
+      <a href="TrackingDataTypes.html">Tracking Data Types for OD</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html">Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2018a">GMAT R2018a Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2017a">GMAT R2017a Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2016a">GMAT R2016a Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2015a">GMAT R2015a Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2014a">GMAT R2014a Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2013b">GMAT R2013b Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2013a">GMAT R2013a Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2012a">GMAT R2012a Release Notes</a>
+    </li>
+    <li>
+      <a href="ReleaseNotes.html#ReleaseNotesR2011a">GMAT R2011a Release Notes</a>
+    </li>
+  </ul>
+</div>
+
+      </div>
+    
+
+  </div>
+
+                                                                  </nav>
+
+                                                        <!-- Section
+                                                                <section>
+                                                                        <header class="major">
+                                                                                <h2>Ante interdum</h2>
+                                                                        </header>
+                                                                        <div class="mini-posts">
+                                                                                <article>
+                                                                                        <a href="#" class="image"><img src="images/pic07.jpg" alt="" /></a>
+                                                                                        <p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore aliquam.</p>
+                                                                                </article>
+                                                                                <article>
+                                                                                        <a href="#" class="image"><img src="images/pic08.jpg" alt="" /></a>
+                                                                                        <p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore aliquam.</p>
+                                                                                </article>
+                                                                                <article>
+                                                                                        <a href="#" class="image"><img src="images/pic09.jpg" alt="" /></a>
+                                                                                        <p>Aenean ornare velit lacus, ac varius enim lorem ullamcorper dolore aliquam.</p>
+                                                                                </article>
+                                                                        </div>
+                                                                        <ul class="actions">
+                                                                                <li><a href="#" class="button">More</a></li>
+                                                                        </ul>
+                                                                </section>
+                                                        -->
+                                                        <!-- Section -->
+                                                                <section>
+                                                                        <header class="major">
+                                                                                <h2>Get in touch</h2>
+                                                                        </header>
+                                                                        <p>Submit feedback about this site to:</p>
+                                                                        <ul class="contact">
+                                                                                <li class="fa-envelope-o"><a href="/cdn-cgi/l/email-protection#d5bdb0b9a5b1bab6a695a7b0bdb8b4bbbbfbb6ba"><span class="__cf_email__" data-cfemail="94fcf1f8e4f0fbf7e7d4e6f1fcf9f5fafabaf7fb">[email&#160;protected]</span></a></li>
+                                                                        </ul>
+                                                                </section>
+
+                                                        <!-- Footer -->
+                                                                <footer id="footer">
+                                                                        <p class="copyright">&copy; <a href="https://documentation.help">documentation.help</a>. Design: <a href="https://rehmann.co">rehmann.co</a>.</p>
+                                                                        <ul class="icons">
+										<!--
+                                                                                <li><a href="https://twitter.com/ca_carb" class="icon fa-twitter"><span class="label">Twitter</span></a></li>
+                                                                                <li><a href="http://fb.me/carbparts" class="icon fa-facebook"><span class="label">Facebook</span></a></li>
+                                                                                <li><a href="#" class="icon fa-instagram"><span class="label">Instagram</span></a></li>-->
+                                                                        </ul>
+                                                                </footer>
+
+                                                </div>
+                                        </div>
+
+                        </div>
+
+                <!-- Scripts -->
+                        <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="/assets/js/jquery.min.js" type="f1188ec0ac053cc9151eebda-text/javascript"></script>
+                        <script src="/assets/js/skel.min.js" type="f1188ec0ac053cc9151eebda-text/javascript"></script>
+                        <script src="/assets/js/util.js" type="f1188ec0ac053cc9151eebda-text/javascript"></script>
+                        <!--[if lte IE 8]><script src="assets/js/ie/respond.min.js"></script><![endif]-->
+                        <script src="/assets/js/main.js" type="f1188ec0ac053cc9151eebda-text/javascript"></script>
+
+        <script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="f1188ec0ac053cc9151eebda-|49" defer></script></body>
+</html>
