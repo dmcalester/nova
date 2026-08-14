@@ -116,3 +116,68 @@ test('prev-month button rewinds the view without changing the value', async ({ p
   expect(await monthLabel(page)).toBe('January 2026');
   expect(await getVal(page)).toBe('2026-02-09');
 });
+
+test('clicking a day selects it and fires change', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const el = document.querySelector('#el');
+    let fired = 0;
+    el.addEventListener('change', () => fired++);
+    el.shadowRoot.querySelector('[data-date="2026-02-17"]').click();
+    return { value: el.value, fired };
+  });
+  expect(r.value).toBe('2026-02-17');
+  expect(r.fired).toBe(1);
+});
+
+test('clicking an outside-month day selects it and moves the view', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.shadowRoot.querySelector('[data-date="2026-03-04"]').click();
+    return { value: el.value, label: el.shadowRoot.querySelector('.month-label').textContent };
+  });
+  expect(r.value).toBe('2026-03-04');
+  expect(r.label).toBe('March 2026');
+});
+
+test('clicking the already-selected day does not fire change again', async ({ page }) => {
+  const fired = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    let n = 0;
+    el.addEventListener('change', () => n++);
+    el.shadowRoot.querySelector('[data-date="2026-02-09"]').click();
+    return n;
+  });
+  expect(fired).toBe(0);
+});
+
+test('programmatic value assignment does NOT fire change', async ({ page }) => {
+  const fired = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    let n = 0;
+    el.addEventListener('change', () => n++);
+    el.value = '2026-05-05';
+    return n;
+  });
+  expect(fired).toBe(0);
+});
+
+test('change bubbles and is composed (escapes the shadow root)', async ({ page }) => {
+  const seen = await page.evaluate(() => {
+    let ok = false;
+    document.addEventListener('change', (e) => { ok = e.composed === true; });
+    document.querySelector('#el').shadowRoot
+      .querySelector('[data-date="2026-02-20"]').click();
+    return ok;
+  });
+  expect(seen).toBe(true);
+});
+
+test('aria-selected tracks the selected cell', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.shadowRoot.querySelector('[data-date="2026-02-17"]').click();
+    const sel = el.shadowRoot.querySelectorAll('[aria-selected="true"]');
+    return { count: sel.length, date: sel[0]?.dataset.date };
+  });
+  expect(r).toEqual({ count: 1, date: '2026-02-17' });
+});

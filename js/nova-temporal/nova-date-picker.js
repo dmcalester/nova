@@ -197,6 +197,7 @@ export class NovaDatePicker extends HTMLElement {
       this.#grid.setAttribute("role", "grid");
 
       this.shadowRoot.append(header, this.#grid);
+      this.#grid.addEventListener("click", this.#onGridClick);
 
       this.#view = Temporal.Now.plainDateISO("UTC").toPlainYearMonth();
    }
@@ -289,6 +290,29 @@ export class NovaDatePicker extends HTMLElement {
    #shiftView(delta) {
       this.#view = this.#view.add(delta);
       this.#render();
+   }
+
+   #onGridClick = (e) => {
+      const cell = e.target.closest?.('[role="gridcell"]');
+      if (!cell) return;
+      const pd = parseAnyDate(cell.dataset.date);
+      if (pd) this.#commit(pd);
+   };
+
+   /**
+    * Apply a user-initiated selection: update state, re-render, and notify.
+    * No-op (and no event) when the date is already selected.
+    *
+    * @param {Temporal.PlainDate} date
+    */
+   #commit(date) {
+      if (this.#value && Temporal.PlainDate.compare(this.#value, date) === 0) {
+         return;
+      }
+      this.#value = date;
+      this.#view = date.toPlainYearMonth();
+      this.#render();
+      this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
    }
 
    #renderWeekdayHeader() {
