@@ -1,0 +1,347 @@
+/**
+ * <nova-date-picker> — Calendar grid for picking a single date.
+ *
+ * Backed by Temporal.PlainDate. Usable standalone, or bidirectionally synced
+ * to a <nova-input-date> via the `for` attribute.
+ *
+ * Not form-associated: when paired via `for`, the referenced input remains the
+ * form field. This component is a view/controller on top of it.
+ *
+ * Attributes:
+ *   value      — selected date, "YYYY-MM-DD" (ordinal "YYYY-DDD" also accepted on input)
+ *   for        — id of a <nova-input-date> to sync with
+ *   format     — "gregorian" (default) | "ordinal" | "both"
+ *   week-start — "monday" (default) | "sunday"
+ *   min        — earliest selectable date
+ *   max        — latest selectable date
+ *   hotkeys    — enables `n` (jump to today)
+ *   disabled   — grid is inert
+ *   readonly   — grid is navigable but selection cannot change
+ */
+
+import { createNovaStyleSheets } from "../nova-stylesheets.js";
+import { parseAnyDate } from "./nova-temporal.js";
+import { reportNovaError } from "./nova-temporal-errors.js";
+
+const MONTH_NAMES = [
+   "January", "February", "March", "April", "May", "June",
+   "July", "August", "September", "October", "November", "December",
+];
+
+// Index 0 = Monday, matching Temporal's dayOfWeek (1=Mon … 7=Sun) minus one.
+const WEEKDAY_ABBR = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+const WEEKDAY_FULL = [
+   "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+];
+
+/** Always render 6 weeks so the grid never changes height between months. */
+const GRID_CELLS = 42;
+
+const pickerSheet = new CSSStyleSheet();
+pickerSheet.replaceSync(`
+  :host {
+    display: inline-block;
+    font-family: var(--input-font-family);
+    font-variant-numeric: tabular-nums slashed-zero;
+    color: var(--input-text-color);
+  }
+
+  :host([disabled]) {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block-end: 0.5rem;
+  }
+
+  .month-label {
+    font-weight: 600;
+  }
+
+  .nav-prev,
+  .nav-next {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 1px solid var(--input-border-color, currentColor);
+    border-radius: 0.25rem;
+    cursor: pointer;
+    padding-inline: 0.5rem;
+  }
+
+  [role="grid"] {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+
+  /* Rows exist for ARIA correctness (grid > row > gridcell) but must not
+     create a layout box, or they'd break the 7-column grid above. */
+  [role="row"] {
+    display: contents;
+  }
+
+  [role="columnheader"] {
+    text-align: center;
+    font-size: 0.75em;
+    opacity: 0.7;
+    padding-block: 0.25rem;
+  }
+
+  [role="gridcell"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  [role="gridcell"]:focus-visible {
+    outline: 2px solid var(--input-focus-color, currentColor);
+    outline-offset: -2px;
+  }
+
+  .outside {
+    opacity: 0.4;
+  }
+
+  .doy {
+    font-size: 0.625em;
+    opacity: 0.7;
+    line-height: 1;
+  }
+`);
+
+/**
+ * Build the 42 dates shown for a month view.
+ *
+ * @param {Temporal.PlainYearMonth} yearMonth
+ * @param {"monday"|"sunday"} weekStart
+ * @returns {Temporal.PlainDate[]} exactly 42 consecutive dates
+ */
+export function buildMonthGrid(yearMonth, weekStart) {
+   const first = yearMonth.toPlainDate({ day: 1 });
+   // Temporal dayOfWeek: 1=Monday … 7=Sunday.
+   const startDow = weekStart === "sunday" ? 7 : 1;
+   let lead = first.dayOfWeek - startDow;
+   if (lead < 0) lead += 7;
+   const gridStart = first.subtract({ days: lead });
+   const cells = [];
+   for (let i = 0; i < GRID_CELLS; i++) {
+      cells.push(gridStart.add({ days: i }));
+   }
+   return cells;
+}
+
+/**
+ * Weekday header labels ordered for the given week start.
+ *
+ * @param {"monday"|"sunday"} weekStart
+ * @returns {{abbr: string, full: string}[]}
+ */
+export function weekdayHeaders(weekStart) {
+   const order = weekStart === "sunday" ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+   return order.map((i) => ({ abbr: WEEKDAY_ABBR[i], full: WEEKDAY_FULL[i] }));
+}
+
+export class NovaDatePicker extends HTMLElement {
+   static get observedAttributes() {
+      return ["value", "week-start"];
+   }
+
+   /** @type {Temporal.PlainDate|null} */
+   #value = null;
+   /** @type {Temporal.PlainYearMonth} */
+   #view;
+   #grid;
+   #monthLabel;
+
+   constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+      this.shadowRoot.adoptedStyleSheets = createNovaStyleSheets(pickerSheet);
+
+      const header = document.createElement("div");
+      header.className = "header";
+
+      const prev = document.createElement("button");
+      prev.type = "button";
+      prev.className = "nav-prev";
+      prev.textContent = "‹";
+      prev.setAttribute("aria-label", "Previous month");
+      prev.addEventListener("click", () => this.#shiftView({ months: -1 }));
+
+      this.#monthLabel = document.createElement("span");
+      this.#monthLabel.className = "month-label";
+      this.#monthLabel.setAttribute("aria-live", "polite");
+
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "nav-next";
+      next.textContent = "›";
+      next.setAttribute("aria-label", "Next month");
+      next.addEventListener("click", () => this.#shiftView({ months: 1 }));
+
+      header.append(prev, this.#monthLabel, next);
+
+      this.#grid = document.createElement("div");
+      this.#grid.setAttribute("role", "grid");
+
+      this.shadowRoot.append(header, this.#grid);
+
+      this.#view = Temporal.Now.plainDateISO("UTC").toPlainYearMonth();
+   }
+
+   connectedCallback() {
+      this.#readValueAttribute();
+      this.#render();
+   }
+
+   attributeChangedCallback(name, oldVal, newVal) {
+      if (oldVal === newVal) return;
+      if (name === "value") {
+         this.#readValueAttribute();
+         this.#render();
+      } else if (name === "week-start") {
+         this.#render();
+      }
+   }
+
+   /** @returns {"monday"|"sunday"} */
+   get weekStart() {
+      return this.getAttribute("week-start") === "sunday" ? "sunday" : "monday";
+   }
+
+   /** @returns {string} "YYYY-MM-DD", or "" when nothing is selected */
+   get value() {
+      return this.#value ? this.#value.toString() : "";
+   }
+
+   /** @param {string} v */
+   set value(v) {
+      this.#setValue(v);
+      this.#render();
+   }
+
+   /** @returns {Temporal.PlainDate|null} */
+   get temporal() {
+      return this.#value;
+   }
+
+   /** @param {Temporal.PlainDate|null} t */
+   set temporal(t) {
+      if (t == null) {
+         this.#value = null;
+         this.#render();
+         return;
+      }
+      if (!(t instanceof Temporal.PlainDate)) {
+         const got = t?.constructor?.name ?? typeof t;
+         throw new TypeError(
+            `nova-date-picker.temporal: expected Temporal.PlainDate or null, got ${got}`,
+         );
+      }
+      this.#value = t;
+      this.#view = t.toPlainYearMonth();
+      this.#render();
+   }
+
+   /**
+    * Parse and store a value string. Empty clears; unparseable reports and clears.
+    * Does not render — callers render.
+    *
+    * @param {string} v
+    */
+   #setValue(v) {
+      if (v === "" || v == null) {
+         this.#value = null;
+         return;
+      }
+      const pd = parseAnyDate(String(v).trim());
+      if (!pd) {
+         this.#value = null;
+         reportNovaError(
+            this,
+            "invalid-value",
+            `nova-date-picker: cannot parse "${v}" as a date`,
+            { value: v },
+         );
+         return;
+      }
+      this.#value = pd;
+      this.#view = pd.toPlainYearMonth();
+   }
+
+   #readValueAttribute() {
+      this.#setValue(this.getAttribute("value") || "");
+   }
+
+   /** @param {{months?: number, years?: number}} delta */
+   #shiftView(delta) {
+      this.#view = this.#view.add(delta);
+      this.#render();
+   }
+
+   #renderWeekdayHeader() {
+      const row = document.createElement("div");
+      row.setAttribute("role", "row");
+      for (const { abbr, full } of weekdayHeaders(this.weekStart)) {
+         const cell = document.createElement("span");
+         cell.setAttribute("role", "columnheader");
+         cell.setAttribute("aria-label", full);
+         cell.textContent = abbr;
+         row.appendChild(cell);
+      }
+      this.#grid.appendChild(row);
+   }
+
+   /**
+    * Fill a day cell's contents. Overridden in behavior by the `format`
+    * attribute in a later task; gregorian-only for now.
+    *
+    * @param {HTMLElement} cell
+    * @param {Temporal.PlainDate} date
+    */
+   #fillCell(cell, date) {
+      cell.textContent = String(date.day);
+   }
+
+   #render() {
+      this.#grid.replaceChildren();
+      this.#renderWeekdayHeader();
+
+      this.#monthLabel.textContent =
+         `${MONTH_NAMES[this.#view.month - 1]} ${this.#view.year}`;
+
+      const selected = this.#value ? this.#value.toString() : null;
+      const dates = buildMonthGrid(this.#view, this.weekStart);
+
+      for (let week = 0; week < 6; week++) {
+         const row = document.createElement("div");
+         row.setAttribute("role", "row");
+         for (let d = 0; d < 7; d++) {
+            const date = dates[week * 7 + d];
+            const iso = date.toString();
+            const cell = document.createElement("div");
+            cell.setAttribute("role", "gridcell");
+            cell.dataset.date = iso;
+            if (date.month !== this.#view.month) cell.classList.add("outside");
+            if (selected === iso) cell.setAttribute("aria-selected", "true");
+            this.#fillCell(cell, date);
+            row.appendChild(cell);
+         }
+         this.#grid.appendChild(row);
+      }
+   }
+}
+
+customElements.define("nova-date-picker", NovaDatePicker);
