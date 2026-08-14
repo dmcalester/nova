@@ -1794,9 +1794,12 @@ Bind on connect. Replace `connectedCallback`:
    }
 ```
 
-Handle the `for` attribute in `attributeChangedCallback` — add this branch before the render-only branch:
+Handle the `for` attribute in `attributeChangedCallback`. Place this branch immediately after the `if (oldVal === newVal) return;` guard and BEFORE the `if (name === "value")` chain — it must not be spliced into the middle of the existing `if / else if` chain, which would be a syntax error:
 
 ```js
+   attributeChangedCallback(name, oldVal, newVal) {
+      if (oldVal === newVal) return;
+
       if (name === "for") {
          if (this.isConnected) {
             this.#unbindTarget();
@@ -1805,6 +1808,9 @@ Handle the `for` attribute in `attributeChangedCallback` — add this branch bef
          }
          return;
       }
+
+      if (name === "value") {
+         // …existing chain, unchanged…
 ```
 
 Add the binding methods after `#readValueAttribute`:
