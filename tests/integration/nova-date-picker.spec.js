@@ -181,3 +181,139 @@ test('aria-selected tracks the selected cell', async ({ page }) => {
   });
   expect(r).toEqual({ count: 1, date: '2026-02-17' });
 });
+
+const focusedDate = (page, sel = '#el') =>
+  page.evaluate((s) => document.querySelector(s).shadowRoot
+    .querySelector('[role="gridcell"][tabindex="0"]')?.dataset.date, sel);
+
+// Focus the grid's roving cell, then send a key to it.
+const pressInGrid = async (page, key, sel = '#el') => {
+  await page.evaluate((s) => {
+    document.querySelector(s).shadowRoot
+      .querySelector('[role="gridcell"][tabindex="0"]').focus();
+  }, sel);
+  await page.keyboard.press(key);
+};
+
+test('exactly one cell is in the tab order', async ({ page }) => {
+  const n = await page.evaluate(() => document.querySelector('#el').shadowRoot
+    .querySelectorAll('[role="gridcell"][tabindex="0"]').length);
+  expect(n).toBe(1);
+});
+
+test('roving tabindex starts on the selected date', async ({ page }) => {
+  expect(await focusedDate(page)).toBe('2026-02-09');
+});
+
+test('empty picker puts roving focus on today', async ({ page }) => {
+  const r = await page.evaluate(() => ({
+    focus: document.querySelector('#el-empty').shadowRoot
+      .querySelector('[role="gridcell"][tabindex="0"]')?.dataset.date,
+    today: Temporal.Now.plainDateISO('UTC').toString(),
+  }));
+  expect(r.focus).toBe(r.today);
+});
+
+test('ArrowRight moves focus one day forward', async ({ page }) => {
+  await pressInGrid(page, 'ArrowRight');
+  expect(await focusedDate(page)).toBe('2026-02-10');
+});
+
+test('ArrowLeft moves focus one day back', async ({ page }) => {
+  await pressInGrid(page, 'ArrowLeft');
+  expect(await focusedDate(page)).toBe('2026-02-08');
+});
+
+test('ArrowDown moves focus one week forward', async ({ page }) => {
+  await pressInGrid(page, 'ArrowDown');
+  expect(await focusedDate(page)).toBe('2026-02-16');
+});
+
+test('ArrowUp moves focus one week back', async ({ page }) => {
+  await pressInGrid(page, 'ArrowUp');
+  expect(await focusedDate(page)).toBe('2026-02-02');
+});
+
+test('Home moves focus to the start of the week (monday default)', async ({ page }) => {
+  // 2026-02-09 is a Monday, so Home is a no-op; step to Wednesday first.
+  await pressInGrid(page, 'ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Home');
+  expect(await focusedDate(page)).toBe('2026-02-09');
+});
+
+test('End moves focus to the end of the week (monday default => Sunday)', async ({ page }) => {
+  await pressInGrid(page, 'End');
+  expect(await focusedDate(page)).toBe('2026-02-15');
+});
+
+test('PageDown moves focus one month forward', async ({ page }) => {
+  await pressInGrid(page, 'PageDown');
+  expect(await focusedDate(page)).toBe('2026-03-09');
+});
+
+test('PageUp moves focus one month back', async ({ page }) => {
+  await pressInGrid(page, 'PageUp');
+  expect(await focusedDate(page)).toBe('2026-01-09');
+});
+
+test('Shift+PageDown moves focus one year forward', async ({ page }) => {
+  await pressInGrid(page, 'Shift+PageDown');
+  expect(await focusedDate(page)).toBe('2027-02-09');
+});
+
+test('Shift+PageUp moves focus one year back', async ({ page }) => {
+  await pressInGrid(page, 'Shift+PageUp');
+  expect(await focusedDate(page)).toBe('2025-02-09');
+});
+
+test('navigation alone does not commit or fire change', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    window.__fired = 0;
+    el.addEventListener('change', () => window.__fired++);
+    return el.value;
+  });
+  await pressInGrid(page, 'ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  const after = await page.evaluate(() => ({
+    value: document.querySelector('#el').value, fired: window.__fired,
+  }));
+  expect(r).toBe('2026-02-09');
+  expect(after.value).toBe('2026-02-09');
+  expect(after.fired).toBe(0);
+});
+
+test('Enter commits the focused date', async ({ page }) => {
+  await pressInGrid(page, 'ArrowRight');
+  await page.keyboard.press('Enter');
+  expect(await getVal(page)).toBe('2026-02-10');
+});
+
+test('Space commits the focused date', async ({ page }) => {
+  await pressInGrid(page, 'ArrowDown');
+  await page.keyboard.press(' ');
+  expect(await getVal(page)).toBe('2026-02-16');
+});
+
+test('moving focus past the month edge pages the view', async ({ page }) => {
+  await pressInGrid(page, 'Shift+PageDown');
+  expect(await monthLabel(page)).toBe('February 2027');
+});
+
+test('hotkeys: n jumps focus to today without committing', async ({ page }) => {
+  await pressInGrid(page, 'n', '#el-hotkeys');
+  const r = await page.evaluate(() => ({
+    focus: document.querySelector('#el-hotkeys').shadowRoot
+      .querySelector('[role="gridcell"][tabindex="0"]').dataset.date,
+    value: document.querySelector('#el-hotkeys').value,
+    today: Temporal.Now.plainDateISO('UTC').toString(),
+  }));
+  expect(r.focus).toBe(r.today);
+  expect(r.value).toBe('2026-02-09');
+});
+
+test('n does nothing without the hotkeys attribute', async ({ page }) => {
+  await pressInGrid(page, 'n');
+  expect(await focusedDate(page)).toBe('2026-02-09');
+});

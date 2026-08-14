@@ -164,6 +164,8 @@ export class NovaDatePicker extends HTMLElement {
    #view;
    #grid;
    #monthLabel;
+   /** @type {Temporal.PlainDate|null} */
+   #focusDate = null;
 
    constructor() {
       super();
@@ -198,6 +200,7 @@ export class NovaDatePicker extends HTMLElement {
 
       this.shadowRoot.append(header, this.#grid);
       this.#grid.addEventListener("click", this.#onGridClick);
+      this.#grid.addEventListener("keydown", this.#onKeyDown);
 
       this.#view = Temporal.Now.plainDateISO("UTC").toPlainYearMonth();
    }
@@ -299,6 +302,98 @@ export class NovaDatePicker extends HTMLElement {
       if (pd) this.#commit(pd);
    };
 
+   /** The date the roving tabindex sits on: selection, else today. */
+   #effectiveFocusDate() {
+      return this.#focusDate ?? this.#value ?? Temporal.Now.plainDateISO("UTC");
+   }
+
+   /**
+    * Move roving focus by a Temporal duration-like delta, re-render, and
+    * place DOM focus on the newly focused cell. Does not commit.
+    *
+    * @param {object} delta e.g. { days: 1 }, { months: -1 }, { years: 1 }
+    */
+   #moveFocus(delta) {
+      this.#focusDate = this.#effectiveFocusDate().add(delta);
+      this.#view = this.#focusDate.toPlainYearMonth();
+      this.#render();
+      this.#focusCell();
+   }
+
+   /** @param {Temporal.PlainDate} date */
+   #setFocus(date) {
+      this.#focusDate = date;
+      this.#view = date.toPlainYearMonth();
+      this.#render();
+      this.#focusCell();
+   }
+
+   #focusCell() {
+      this.#grid
+         .querySelector('[role="gridcell"][tabindex="0"]')
+         ?.focus();
+   }
+
+   #onKeyDown = (e) => {
+      if (e.target.getAttribute?.("role") !== "gridcell") return;
+      const focus = this.#effectiveFocusDate();
+
+      switch (e.key) {
+         case "ArrowRight":
+            e.preventDefault();
+            this.#moveFocus({ days: 1 });
+            break;
+         case "ArrowLeft":
+            e.preventDefault();
+            this.#moveFocus({ days: -1 });
+            break;
+         case "ArrowDown":
+            e.preventDefault();
+            this.#moveFocus({ days: 7 });
+            break;
+         case "ArrowUp":
+            e.preventDefault();
+            this.#moveFocus({ days: -7 });
+            break;
+         case "Home": {
+            e.preventDefault();
+            const startDow = this.weekStart === "sunday" ? 7 : 1;
+            let back = focus.dayOfWeek - startDow;
+            if (back < 0) back += 7;
+            this.#setFocus(focus.subtract({ days: back }));
+            break;
+         }
+         case "End": {
+            e.preventDefault();
+            const startDow = this.weekStart === "sunday" ? 7 : 1;
+            let back = focus.dayOfWeek - startDow;
+            if (back < 0) back += 7;
+            this.#setFocus(focus.add({ days: 6 - back }));
+            break;
+         }
+         case "PageUp":
+            e.preventDefault();
+            this.#moveFocus(e.shiftKey ? { years: -1 } : { months: -1 });
+            break;
+         case "PageDown":
+            e.preventDefault();
+            this.#moveFocus(e.shiftKey ? { years: 1 } : { months: 1 });
+            break;
+         case "Enter":
+         case " ":
+            e.preventDefault();
+            this.#commit(focus);
+            this.#focusCell();
+            break;
+         case "n":
+            if (this.hasAttribute("hotkeys")) {
+               e.preventDefault();
+               this.#setFocus(Temporal.Now.plainDateISO("UTC"));
+            }
+            break;
+      }
+   };
+
    /**
     * Apply a user-initiated selection: update state, re-render, and notify.
     * No-op (and no event) when the date is already selected.
@@ -306,7 +401,9 @@ export class NovaDatePicker extends HTMLElement {
     * @param {Temporal.PlainDate} date
     */
    #commit(date) {
+      this.#focusDate = date;
       if (this.#value && Temporal.PlainDate.compare(this.#value, date) === 0) {
+         this.#render();
          return;
       }
       this.#value = date;
@@ -348,6 +445,7 @@ export class NovaDatePicker extends HTMLElement {
 
       const selected = this.#value ? this.#value.toString() : null;
       const dates = buildMonthGrid(this.#view, this.weekStart);
+      const focusStr = this.#effectiveFocusDate().toString();
 
       for (let week = 0; week < 6; week++) {
          const row = document.createElement("div");
@@ -358,6 +456,7 @@ export class NovaDatePicker extends HTMLElement {
             const cell = document.createElement("div");
             cell.setAttribute("role", "gridcell");
             cell.dataset.date = iso;
+            cell.tabIndex = iso === focusStr ? 0 : -1;
             if (date.month !== this.#view.month) cell.classList.add("outside");
             if (selected === iso) cell.setAttribute("aria-selected", "true");
             this.#fillCell(cell, date);
