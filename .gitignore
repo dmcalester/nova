@@ -17,7 +17,11 @@ build/
 
 # IDE files
 .AGENTS
-.claude/
+.claude/*
+!.claude/agents/
+!.claude/agents/nova-publisher.md
+!.claude/commands/
+!.claude/commands/publish-nova.md
 .vscode/
 .idea/
 .agents/
