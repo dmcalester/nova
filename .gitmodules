@@ -1,4 +1,0 @@
-[submodule "nova"]
-	path = nova
-	url = git@github.com:dmcalester/nova.git
-	branch = main
