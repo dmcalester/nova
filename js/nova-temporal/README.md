@@ -18,6 +18,7 @@ They are not designed for casual booking flows or consumer-facing date pickers. 
 | Component | Tag | Description |
 |-----------|-----|-------------|
 | [nova-input-datetime](#nova-input-datetime) | `<nova-input-datetime>` | Combined date+time input (Zulu instant) |
+| [nova-input-date](#nova-input-date) | `<nova-input-date>` | Calendar date input (YYYY-MM-DD) |
 | [nova-input-ordinal-date](#nova-input-ordinal-date) | `<nova-input-ordinal-date>` | Ordinal date (YYYY-DDD) |
 | [nova-input-duration](#nova-input-duration) | `<nova-input-duration>` | ISO 8601 duration (PnYnMnWnDTnHnMnS) |
 | [nova-input-temporal-group](#nova-input-temporal-group) | `<nova-input-temporal-group>` | Generic coordination wrapper for any temporal components |
@@ -89,6 +90,44 @@ input.temporal = Temporal.Instant.from('2026-02-09T16:00:00Z');
 input.temporal = null;                              // clears
 input.temporal = Temporal.PlainDate.from('2026-02-09');  // throws TypeError
 ```
+
+---
+
+## nova-input-date
+
+Calendar date input (YYYY-MM-DD). No time, no zone — `Temporal.PlainDate` is
+zoneless by design, and the component never claims otherwise (no `Z`/offset
+suffix). Ops workflows that need "which day" as a Zulu concept should prefer
+[nova-input-ordinal-date](#nova-input-ordinal-date) or the date part of
+[nova-input-datetime](#nova-input-datetime); this component is for the narrower
+case of a bare calendar day with no instant attached (e.g. driving a calendar
+picker).
+
+### Attributes
+
+| Attribute | Values | Default | Description |
+|-----------|--------|---------|-------------|
+| `value` | calendar date string | — | e.g. `"2026-02-09"` |
+| `name` | string | — | Form field name |
+| `min` | calendar date string | — | Minimum valid value |
+| `max` | calendar date string | — | Maximum valid value |
+| `required` | boolean | — | Value must be provided |
+| `disabled` | boolean | — | Disables input |
+| `readonly` | boolean | — | Prevents editing |
+| `hotkeys` | boolean | — | Enables `n` key (set to now — today's Zulu calendar day) |
+| `overflow` | `constrain` `reject` | `constrain` | `reject` keeps invalid month/day combinations visible and marks the component invalid; default `constrain` clamps to the nearest valid day |
+
+### Value Format
+
+`"YYYY-MM-DD"` — e.g. `"2026-02-09"`
+
+By default, invalid month/day combinations are clamped to the nearest valid day. Set `overflow="reject"` to keep the typed value visible and mark the component invalid instead.
+
+### Paste Behavior
+
+- Calendar dates accepted directly
+- Ordinal dates converted (`2026-040` → `2026-02-09`)
+- Datetime strings: extracts date part
 
 ---
 
@@ -331,7 +370,7 @@ Components are grouped into type families:
 | Family | Components | Mixable |
 |--------|-----------|---------|
 | DateTime | `nova-input-datetime` | Only with itself. Canonical type is `Temporal.Instant`. |
-| Date | `nova-input-ordinal-date` | Yes within the family (same underlying type) |
+| Date | `nova-input-date`, `nova-input-ordinal-date` | Yes within the family (same underlying type) |
 | Duration | `nova-input-duration` | N/A (separate role) |
 
 Cross-family mixing (e.g., `nova-input-datetime` + `nova-input-ordinal-date`) produces a console warning and validation error.
@@ -846,6 +885,7 @@ Shared type definitions live at `js/nova-segment-types.js`.
 | `nova-temporal-errors.js` | `setNovaEnv`, `getNovaEnv`, `reportNovaError`. Dispatches `nova-error` events; gates console output by env |
 | `nova-temporal-input-base.js` | Abstract base adding the Temporal-typed-value contract |
 | `nova-temporal-segments.js` | Shared segment descriptor constants and builders |
+| `nova-input-date.js` | `<nova-input-date>` component |
 | `nova-input-ordinal-date.js` | `<nova-input-ordinal-date>` component |
 | `nova-input-duration.js` | `<nova-input-duration>` component |
 | `nova-input-datetime.js` | `<nova-input-datetime>` component |

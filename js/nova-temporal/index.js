@@ -39,6 +39,7 @@ export { NovaSegmentInputBase } from "../nova-segment-input-base.js";
 export { NovaTemporalInputBase } from "./nova-temporal-input-base.js";
 
 // Components (importing registers the custom elements)
+export { NovaInputDate } from "./nova-input-date.js";
 export { NovaInputOrdinalDate } from "./nova-input-ordinal-date.js";
 export { NovaInputDuration } from "./nova-input-duration.js";
 export { NovaInputDatetime } from "./nova-input-datetime.js";

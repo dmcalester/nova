@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/css/nova-form-controls.css" />
     <link rel="stylesheet" href="/css/components/nova-card.css" />
 
+    <script type="module" src="/js/nova-temporal/nova-input-date.js"></script>
     <script type="module" src="/js/nova-temporal/nova-input-ordinal-date.js"></script>
     <script type="module" src="/js/nova-temporal/nova-input-duration.js"></script>
     <script type="module" src="/js/nova-temporal/nova-input-datetime.js"></script>
@@ -55,6 +56,18 @@
               max="2026-02-11T00:00Z"
               hotkeys
               required></nova-input-datetime>
+        </div>
+
+        <div class="nova-field">
+           <label class="nova-label" for="date-1">Calendar Date</label>
+           <nova-input-date
+              id="date-1"
+              class="nova-control"
+              value="2026-02-09"
+              min="2026-02-07"
+              max="2026-02-11"
+              hotkeys
+              required></nova-input-date>
         </div>
 
         <div class="nova-field">
@@ -136,6 +149,18 @@
               max="2026-02-11T00:00Z"
               hotkeys
               required></nova-input-datetime>
+        </div>
+
+        <div class="nova-field">
+           <label class="nova-label" for="date-1-light">Calendar Date</label>
+           <nova-input-date
+              id="date-1-light"
+              class="nova-control"
+              value="2026-02-09"
+              min="2026-02-07"
+              max="2026-02-11"
+              hotkeys
+              required></nova-input-date>
         </div>
 
         <div class="nova-field">
