@@ -851,3 +851,11 @@ test('clearing then re-entering a date in the bound input re-syncs the picker', 
   expect(r.cleared).toBe('');
   expect(r.restored).toBe('2026-08-20');
 });
+
+test('component is exported from the package index', async ({ page }) => {
+  const ok = await page.evaluate(async () => {
+    const mod = await import('/js/nova-temporal/index.js');
+    return typeof mod.NovaDatePicker === 'function';
+  });
+  expect(ok).toBe(true);
+});

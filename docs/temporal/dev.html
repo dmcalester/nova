@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/css/components/nova-card.css" />
 
     <script type="module" src="/js/nova-temporal/nova-input-date.js"></script>
+    <script type="module" src="/js/nova-temporal/nova-date-picker.js"></script>
     <script type="module" src="/js/nova-temporal/nova-input-ordinal-date.js"></script>
     <script type="module" src="/js/nova-temporal/nova-input-duration.js"></script>
     <script type="module" src="/js/nova-temporal/nova-input-datetime.js"></script>
@@ -68,6 +69,15 @@
               max="2026-02-11"
               hotkeys
               required></nova-input-date>
+        </div>
+
+        <div class="nova-field">
+           <label class="nova-label" for="picker-1">Date Picker (paired with Calendar Date above)</label>
+           <nova-date-picker
+              id="picker-1"
+              for="date-1"
+              format="both"
+              hotkeys></nova-date-picker>
         </div>
 
         <div class="nova-field">
@@ -161,6 +171,15 @@
               max="2026-02-11"
               hotkeys
               required></nova-input-date>
+        </div>
+
+        <div class="nova-field">
+           <label class="nova-label" for="picker-1-light">Date Picker (paired with Calendar Date above)</label>
+           <nova-date-picker
+              id="picker-1-light"
+              for="date-1-light"
+              format="both"
+              hotkeys></nova-date-picker>
         </div>
 
         <div class="nova-field">

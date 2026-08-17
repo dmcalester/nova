@@ -19,6 +19,7 @@ They are not designed for casual booking flows or consumer-facing date pickers. 
 |-----------|-----|-------------|
 | [nova-input-datetime](#nova-input-datetime) | `<nova-input-datetime>` | Combined date+time input (Zulu instant) |
 | [nova-input-date](#nova-input-date) | `<nova-input-date>` | Calendar date input (YYYY-MM-DD) |
+| [nova-date-picker](#nova-date-picker) | `<nova-date-picker>` | Calendar grid for picking a date |
 | [nova-input-ordinal-date](#nova-input-ordinal-date) | `<nova-input-ordinal-date>` | Ordinal date (YYYY-DDD) |
 | [nova-input-duration](#nova-input-duration) | `<nova-input-duration>` | ISO 8601 duration (PnYnMnWnDTnHnMnS) |
 | [nova-input-temporal-group](#nova-input-temporal-group) | `<nova-input-temporal-group>` | Generic coordination wrapper for any temporal components |
@@ -128,6 +129,86 @@ By default, invalid month/day combinations are clamped to the nearest valid day.
 - Calendar dates accepted directly
 - Ordinal dates converted (`2026-040` → `2026-02-09`)
 - Datetime strings: extracts date part
+
+---
+
+## nova-date-picker
+
+Calendar grid for picking a single date. Backed by `Temporal.PlainDate`.
+
+Unlike the `nova-input-*` components, this one is **not form-associated** — it
+has no `name` and contributes nothing to `FormData`. Pair it with a
+[nova-input-date](#nova-input-date) via `for` and that input remains the form
+field; the picker is a view/controller on top of it. Used standalone (no
+`for`), it is a self-contained date browser driven by its own `value`.
+
+### Attributes
+
+| Attribute | Values | Default | Description |
+|-----------|--------|---------|-------------|
+| `value` | calendar date string | — | Selected date, e.g. `"2026-02-09"`. Ordinal input (`"2026-040"`) is accepted and normalized |
+| `for` | element id | — | Id of a `<nova-input-date>` to sync with, bidirectionally |
+| `format` | `gregorian` `ordinal` `both` | `gregorian` | Day-cell display. Does not affect the stored value |
+| `week-start` | `monday` `sunday` | `monday` | First column of the grid |
+| `min` | calendar date string | — | Earliest selectable date (inclusive) |
+| `max` | calendar date string | — | Latest selectable date (inclusive) |
+| `hotkeys` | boolean | — | Enables `n` (move focus to today; does not select it or fire `change`) |
+| `disabled` | boolean | — | Grid is inert and removed from the tab order |
+| `readonly` | boolean | — | Grid is navigable but the selection cannot change |
+
+### Value Format
+
+`"YYYY-MM-DD"` — always, regardless of `format`. Switching `format` only
+changes what is drawn in the cells.
+
+### Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `value` | string | `"YYYY-MM-DD"`, or `""` when nothing is selected |
+| `temporal` | `Temporal.PlainDate \| null` | Typed accessor. The setter throws `TypeError` on a non-`PlainDate` |
+
+### Events
+
+| Event | Detail | Description |
+|-------|--------|-------------|
+| `change` | — | Fires on user commit (click, or `Enter`/`Space`). Bubbles and composed. Programmatic `value` assignment does **not** fire it |
+
+### Bounds
+
+`min` / `max` bound *selection only*. Out-of-range days stay visible in the
+grid, dimmed and marked `aria-disabled` — an operator paging through a month
+should still see it's the 9th, just not a pickable one. Month and year paging
+is never restricted.
+
+### Keyboard
+
+| Key | Action |
+|-----|--------|
+| `ArrowRight` / `ArrowLeft` | ±1 day |
+| `ArrowDown` / `ArrowUp` | ±7 days |
+| `Home` / `End` | First / last day of the focused week (respects `week-start`) |
+| `PageDown` / `PageUp` | ±1 month |
+| `Shift+PageDown` / `Shift+PageUp` | ±1 year |
+| `Enter` / `Space` | Commit the focused date |
+| `n` | Move focus to today (requires `hotkeys`) |
+
+Moving focus never commits a selection or fires `change` — only `Enter`,
+`Space`, or a click does. The grid uses a roving tabindex, so it occupies a
+single tab stop.
+
+### Pairing example
+
+```html
+<nova-input-date id="obs-date" name="observation_date" value="2026-02-09"></nova-input-date>
+<nova-date-picker for="obs-date" format="both" hotkeys></nova-date-picker>
+```
+
+Edits flow both ways: typing in the input moves the grid, and picking in the
+grid updates the input. The two are independent about display — the grid can
+run `format="ordinal"` while the input shows calendar digits. Clearing the
+bound input clears the picker's selection too — the grid itself stays on
+whatever month the operator was viewing, it just drops the highlighted day.
 
 ---
 
@@ -886,6 +967,7 @@ Shared type definitions live at `js/nova-segment-types.js`.
 | `nova-temporal-input-base.js` | Abstract base adding the Temporal-typed-value contract |
 | `nova-temporal-segments.js` | Shared segment descriptor constants and builders |
 | `nova-input-date.js` | `<nova-input-date>` component |
+| `nova-date-picker.js` | `<nova-date-picker>` component |
 | `nova-input-ordinal-date.js` | `<nova-input-ordinal-date>` component |
 | `nova-input-duration.js` | `<nova-input-duration>` component |
 | `nova-input-datetime.js` | `<nova-input-datetime>` component |
