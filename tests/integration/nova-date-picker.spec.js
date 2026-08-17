@@ -402,6 +402,88 @@ test('paging into a shorter month clamps the focused day', async ({ page }) => {
   expect(d).toBe('2026-02-28');
 });
 
+test('Home respects week-start="sunday"', async ({ page }) => {
+  // 2026-02-09 is a Monday; with a Sunday week start the week began 02-08.
+  await pressInGrid(page, 'Home', '#el-sunday');
+  expect(await focusedDate(page, '#el-sunday')).toBe('2026-02-08');
+});
+
+test('End respects week-start="sunday"', async ({ page }) => {
+  await pressInGrid(page, 'End', '#el-sunday');
+  expect(await focusedDate(page, '#el-sunday')).toBe('2026-02-14');
+});
+
+// --- focus model must never diverge from the rendered tab stop ---------------
+// Each of these clears the selection, which drops #focusDate back to today.
+// Today is in a different month than the view, so the resolved focus has to be
+// pulled into the visible grid — and the model has to agree with it, or the
+// next arrow key navigates from an invisible date and jumps months.
+
+const labelAndFocus = (page, sel = '#el') =>
+  page.evaluate((s) => {
+    const el = document.querySelector(s);
+    return {
+      label: el.shadowRoot.querySelector('.month-label').textContent,
+      focus: el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').dataset.date,
+    };
+  }, sel);
+
+test('clearing the value leaves focus on an in-view date that arrows sanely', async ({ page }) => {
+  await page.evaluate(() => { document.querySelector('#el').value = ''; });
+  const before = await focusedDate(page);
+  await pressInGrid(page, 'ArrowRight');
+  const r = await labelAndFocus(page);
+  expect(before.startsWith('2026-02')).toBe(true);
+  expect(r.label).toBe('February 2026');
+  expect(r.focus.startsWith('2026-02')).toBe(true);
+});
+
+test('setting .temporal to null leaves focus on an in-view date', async ({ page }) => {
+  await page.evaluate(() => { document.querySelector('#el').temporal = null; });
+  const before = await focusedDate(page);
+  await pressInGrid(page, 'ArrowRight');
+  const r = await labelAndFocus(page);
+  expect(before.startsWith('2026-02')).toBe(true);
+  expect(r.label).toBe('February 2026');
+  expect(r.focus.startsWith('2026-02')).toBe(true);
+});
+
+test('an unparseable value leaves focus on an in-view date', async ({ page }) => {
+  await page.evaluate(() => { document.querySelector('#el').value = 'not-a-date'; });
+  const before = await focusedDate(page);
+  await pressInGrid(page, 'ArrowRight');
+  const r = await labelAndFocus(page);
+  expect(await getVal(page)).toBe('');
+  expect(before.startsWith('2026-02')).toBe(true);
+  expect(r.label).toBe('February 2026');
+  expect(r.focus.startsWith('2026-02')).toBe(true);
+});
+
+test('clearing the bound input leaves focus on an in-view date', async ({ page }) => {
+  await page.evaluate(() => {
+    const input = document.querySelector('#paired-input');
+    input.value = '';   // programmatic writes are silent, so poke the picker
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  });
+  const before = await focusedDate(page, '#el-paired');
+  await pressInGrid(page, 'ArrowRight', '#el-paired');
+  const r = await labelAndFocus(page, '#el-paired');
+  expect(before.startsWith('2026-02')).toBe(true);
+  expect(r.label).toBe('February 2026');
+  expect(r.focus.startsWith('2026-02')).toBe(true);
+});
+
+test('clicking a cell keeps keyboard focus inside the grid', async ({ page }) => {
+  const active = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.shadowRoot.querySelector('[data-date="2026-02-17"]').click();
+    return el.shadowRoot.activeElement?.dataset.date ?? null;
+  });
+  await page.keyboard.press('ArrowRight');
+  expect(active).toBe('2026-02-17');
+  expect(await focusedDate(page)).toBe('2026-02-18');
+});
+
 const cellText = (page, sel, date) =>
   page.evaluate(({ s, d }) => document.querySelector(s).shadowRoot
     .querySelector(`[data-date="${d}"]`).textContent, { s: sel, d: date });
@@ -596,7 +678,7 @@ test('disabled picker ignores clicks', async ({ page }) => {
   expect(value).toBe('2026-02-09');
 });
 
-test('disabled picker takes no cell out of the tab order', async ({ page }) => {
+test('disabled picker takes every cell out of the tab order', async ({ page }) => {
   const n = await page.evaluate(() => document.querySelector('#el-disabled')
     .shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length);
   expect(n).toBe(0);
@@ -850,6 +932,103 @@ test('clearing then re-entering a date in the bound input re-syncs the picker', 
   });
   expect(r.cleared).toBe('');
   expect(r.restored).toBe('2026-08-20');
+});
+
+test('re-clicking the highlighted day repairs a silently cleared input', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const picker = document.querySelector('#el-paired');
+    const input = document.querySelector('#paired-input');
+    let fired = 0;
+    picker.addEventListener('change', () => fired++);
+    input.value = '';   // fully silent: the picker never hears about it
+    picker.shadowRoot.querySelector('[data-date="2026-02-09"]').click();
+    return { input: input.value, picker: picker.value, fired };
+  });
+  expect(r.input).toBe('2026-02-09');
+  expect(r.picker).toBe('2026-02-09');
+  expect(r.fired).toBe(0);   // the selection genuinely did not change
+});
+
+test('the aria-live month label is not touched while arrowing within a month', async ({ page }) => {
+  await page.evaluate(() => {
+    window.__mut = 0;
+    const label = document.querySelector('#el').shadowRoot.querySelector('.month-label');
+    new MutationObserver((recs) => { window.__mut += recs.length; })
+      .observe(label, { childList: true });
+  });
+  await pressInGrid(page, 'ArrowRight');   // 02-10
+  await page.keyboard.press('ArrowRight'); // 02-11
+  await page.keyboard.press('ArrowRight'); // 02-12
+  const sameMonth = await page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(r));
+    return window.__mut;
+  });
+  expect(sameMonth).toBe(0);
+
+  await page.evaluate(() => {
+    document.querySelector('#el').shadowRoot.querySelector('.nav-next').click();
+  });
+  const afterPaging = await page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(r));
+    return window.__mut;
+  });
+  expect(afterPaging).toBe(1);
+});
+
+test('the grid has an accessible name from the month label', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const sr = document.querySelector('#el').shadowRoot;
+    const id = sr.querySelector('[role="grid"]').getAttribute('aria-labelledby');
+    return { id, text: id ? sr.getElementById(id)?.textContent : null };
+  });
+  expect(r.id).toBeTruthy();
+  expect(r.text).toBe('February 2026');
+});
+
+test('readonly is exposed to assistive tech as aria-readonly on the grid', async ({ page }) => {
+  const r = await page.evaluate(() => ({
+    readonly: document.querySelector('#el-readonly').shadowRoot
+      .querySelector('[role="grid"]').getAttribute('aria-readonly'),
+    normal: document.querySelector('#el').shadowRoot
+      .querySelector('[role="grid"]').getAttribute('aria-readonly'),
+  }));
+  expect(r.readonly).toBe('true');
+  expect(r.normal).toBe(null);   // absent, not "false"
+});
+
+test('disabled is exposed to assistive tech as aria-disabled on the host', async ({ page }) => {
+  const r = await page.evaluate(() => ({
+    disabled: document.querySelector('#el-disabled').getAttribute('aria-disabled'),
+    normal: document.querySelector('#el').getAttribute('aria-disabled'),
+  }));
+  expect(r.disabled).toBe('true');
+  expect(r.normal).toBe(null);
+});
+
+test('removing disabled also removes aria-disabled from the host', async ({ page }) => {
+  const after = await page.evaluate(async () => {
+    const el = document.querySelector('#el-disabled');
+    el.removeAttribute('disabled');
+    await new Promise((r) => requestAnimationFrame(r));
+    return el.getAttribute('aria-disabled');
+  });
+  expect(after).toBe(null);
+});
+
+test('each day cell carries a full-date aria-label', async ({ page }) => {
+  const label = await page.evaluate(() => document.querySelector('#el').shadowRoot
+    .querySelector('[data-date="2026-02-09"]').getAttribute('aria-label'));
+  expect(label).toBe('9 February 2026');
+});
+
+test('ordinal cells still announce the full date, not a bare day-of-year', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const cell = document.querySelector('#el-ordinal').shadowRoot
+      .querySelector('[data-date="2026-02-09"]');
+    return { text: cell.textContent, label: cell.getAttribute('aria-label') };
+  });
+  expect(r.text).toBe('040');
+  expect(r.label).toBe('9 February 2026');
 });
 
 test('component is exported from the package index', async ({ page }) => {

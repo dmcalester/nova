@@ -167,6 +167,20 @@ export function weekdayHeaders(weekStart) {
    return order.map((i) => ({ abbr: WEEKDAY_ABBR[i], full: WEEKDAY_FULL[i] }));
 }
 
+/**
+ * Full human-readable date for a cell's accessible name, e.g. "9 February 2026".
+ *
+ * Built from MONTH_NAMES rather than Intl so the announcement matches the
+ * component's own header wording, and so format="ordinal" cells announce a
+ * real date instead of a bare "040".
+ *
+ * @param {Temporal.PlainDate} date
+ * @returns {string}
+ */
+function fullDateLabel(date) {
+   return `${date.day} ${MONTH_NAMES[date.month - 1]} ${date.year}`;
+}
+
 export class NovaDatePicker extends HTMLElement {
    static get observedAttributes() {
       return ["value", "week-start", "format", "min", "max", "disabled", "readonly", "for"];
@@ -207,6 +221,8 @@ export class NovaDatePicker extends HTMLElement {
 
       this.#monthLabel = document.createElement("span");
       this.#monthLabel.className = "month-label";
+      // Ids are scoped to this shadow root, so a fixed one is safe and stable.
+      this.#monthLabel.id = "month-label";
       this.#monthLabel.setAttribute("aria-live", "polite");
 
       const next = document.createElement("button");
@@ -221,6 +237,7 @@ export class NovaDatePicker extends HTMLElement {
 
       this.#grid = document.createElement("div");
       this.#grid.setAttribute("role", "grid");
+      this.#grid.setAttribute("aria-labelledby", this.#monthLabel.id);
 
       this.shadowRoot.append(header, this.#grid);
       this.#grid.addEventListener("click", this.#onGridClick);
@@ -318,15 +335,30 @@ export class NovaDatePicker extends HTMLElement {
    }
 
    /**
+    * Pure bounds comparison against already-resolved bounds. #render() resolves
+    * min/max once and calls this per cell.
+    *
+    * @param {Temporal.PlainDate} date
+    * @param {Temporal.PlainDate|null} min
+    * @param {Temporal.PlainDate|null} max
+    * @returns {boolean} true when the date is inside both bounds
+    */
+   #withinBounds(date, min, max) {
+      if (min && Temporal.PlainDate.compare(date, min) < 0) return false;
+      if (max && Temporal.PlainDate.compare(date, max) > 0) return false;
+      return true;
+   }
+
+   /**
     * @param {Temporal.PlainDate} date
     * @returns {boolean} true when the date may be selected
     */
    #inRange(date) {
+      // Both bounds are resolved before the comparison, never short-circuited,
+      // so an unparseable max is reported even when min already excludes.
       const min = this.#bound("min");
-      if (min && Temporal.PlainDate.compare(date, min) < 0) return false;
       const max = this.#bound("max");
-      if (max && Temporal.PlainDate.compare(date, max) > 0) return false;
-      return true;
+      return this.#withinBounds(date, min, max);
    }
 
    /** @returns {string} "YYYY-MM-DD", or "" when nothing is selected */
@@ -401,9 +433,13 @@ export class NovaDatePicker extends HTMLElement {
    /**
     * Resolve and attach to the element named by `for`.
     *
-    * Listens for BOTH `input` and `change`: nova-input-date fires `input` on
-    * keyboard edits and `change` on paste, so either alone would miss half
-    * the user's edits.
+    * Listens for BOTH `input` and `change`. nova-input-date's event contract:
+    *   - keyboard edit  → `input` only, never `change`
+    *   - paste          → both `input` and `change`
+    *   - `.value = ...` → neither (silent, by design)
+    * So `change` alone would miss every keyboard edit, and both listeners are
+    * required. Paste's double-fire is harmless: #adoptFromTarget() re-reads
+    * the same value twice.
     */
    #bindTarget() {
       const id = this.getAttribute("for");
@@ -466,8 +502,12 @@ export class NovaDatePicker extends HTMLElement {
       try {
          this.#target.value = this.#value.toString();
       } catch {
-         // The input rejected it (e.g. its own min/max). It owns that verdict;
-         // the grid keeps its selection and does not try to override.
+         // Guards a PARSE failure only: the input's setter routes through
+         // parseAndSet, which throws on unparseable text. Unreachable in
+         // practice, since the picker always writes a valid "YYYY-MM-DD".
+         // Out-of-range dates are NOT rejected — nova-input-date accepts them
+         // and surfaces rangeUnderflow/rangeOverflow through its own validity,
+         // which is the input's job, not the grid's.
       } finally {
          this.#syncing = false;
       }
@@ -575,7 +615,6 @@ export class NovaDatePicker extends HTMLElement {
          case " ":
             e.preventDefault();
             this.#commit(focus);
-            this.#focusCell();
             break;
          case "n":
             if (this.hasAttribute("hotkeys")) {
@@ -588,7 +627,7 @@ export class NovaDatePicker extends HTMLElement {
 
    /**
     * Apply a user-initiated selection: update state, re-render, and notify.
-    * No-op (and no event) when the date is already selected.
+    * Fires no `change` when the date was already selected.
     *
     * @param {Temporal.PlainDate} date
     */
@@ -596,15 +635,29 @@ export class NovaDatePicker extends HTMLElement {
       if (this.disabled || this.readonly) return;
       if (!this.#inRange(date)) return;
       this.#focusDate = date;
-      if (this.#value && Temporal.PlainDate.compare(this.#value, date) === 0) {
-         this.#render();
-         return;
+
+      const alreadySelected =
+         this.#value !== null && Temporal.PlainDate.compare(this.#value, date) === 0;
+      if (!alreadySelected) {
+         this.#value = date;
+         this.#view = date.toPlainYearMonth();
       }
-      this.#value = date;
-      this.#view = date.toPlainYearMonth();
       this.#render();
+
+      // Write through even when the selection is unchanged. A programmatic
+      // write to the bound input fires no events, so the input can have been
+      // cleared behind the picker's back; re-clicking the still-highlighted
+      // day is the operator's obvious repair and must actually repair it.
       this.#writeToTarget();
-      this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+
+      // #render() replaced every cell, destroying the one that was clicked or
+      // keyed. Restore DOM focus on the roving cell for both paths, or a mouse
+      // click would drop focus to <body> and kill keyboard navigation.
+      this.#focusCell();
+
+      if (!alreadySelected) {
+         this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      }
    }
 
    #renderWeekdayHeader() {
@@ -666,17 +719,51 @@ export class NovaDatePicker extends HTMLElement {
       this.#navPrev.disabled = this.disabled;
       this.#navNext.disabled = this.disabled;
 
+      if (this.disabled) this.setAttribute("aria-disabled", "true");
+      else this.removeAttribute("aria-disabled");
+
+      if (this.readonly) this.#grid.setAttribute("aria-readonly", "true");
+      else this.#grid.removeAttribute("aria-readonly");
+
       this.#grid.replaceChildren();
       this.#renderWeekdayHeader();
 
-      this.#monthLabel.textContent =
-         `${MONTH_NAMES[this.#view.month - 1]} ${this.#view.year}`;
+      // aria-live region: only touch it when the text actually changes, or a
+      // screen reader re-announces the month on every arrow keypress.
+      const label = `${MONTH_NAMES[this.#view.month - 1]} ${this.#view.year}`;
+      if (this.#monthLabel.textContent !== label) {
+         this.#monthLabel.textContent = label;
+      }
 
       this.#syncDoyBadge();
 
       const selected = this.#value ? this.#value.toString() : null;
       const dates = buildMonthGrid(this.#view, this.weekStart);
-      const focusStr = this.#effectiveFocusDate().toString();
+
+      // Resolve the roving focus ONCE, and write it back to #focusDate, so the
+      // model and the rendered tab stop can never disagree. When the effective
+      // focus falls outside the 42 rendered cells (e.g. the selection was
+      // cleared and #effectiveFocusDate() falls back to today in another
+      // month), pull it into the current view, keeping the day-of-month the
+      // way #shiftView does. Without the write-back, the next arrow key would
+      // navigate from the invisible model value and jump months.
+      let focus = this.#effectiveFocusDate();
+      if (
+         Temporal.PlainDate.compare(focus, dates[0]) < 0 ||
+         Temporal.PlainDate.compare(focus, dates[GRID_CELLS - 1]) > 0
+      ) {
+         focus = this.#view.toPlainDate({
+            day: Math.min(focus.day, this.#view.daysInMonth),
+         });
+      }
+      this.#focusDate = focus;
+      const focusStr = focus.toString();
+
+      // Hoisted out of the cell loop: #bound() does a getAttribute + parse, and
+      // a render happens on every keypress. Both are resolved unconditionally
+      // so an unparseable max still reports even when min already excludes.
+      const min = this.#bound("min");
+      const max = this.#bound("max");
 
       for (let week = 0; week < 6; week++) {
          const row = document.createElement("div");
@@ -687,7 +774,8 @@ export class NovaDatePicker extends HTMLElement {
             const cell = document.createElement("div");
             cell.setAttribute("role", "gridcell");
             cell.dataset.date = iso;
-            if (!this.#inRange(date)) {
+            cell.setAttribute("aria-label", fullDateLabel(date));
+            if (!this.#withinBounds(date, min, max)) {
                cell.setAttribute("aria-disabled", "true");
                cell.classList.add("out-of-range");
             }
@@ -700,6 +788,9 @@ export class NovaDatePicker extends HTMLElement {
          this.#grid.appendChild(row);
       }
 
+      // Backstop only. The clamp above guarantees the resolved focus date is
+      // one of the 42 rendered cells, so this should be unreachable; it stays
+      // as cheap insurance against a future change to the grid builder.
       if (!this.disabled && !this.#grid.querySelector('[role="gridcell"][tabindex="0"]')) {
          const first = this.#grid.querySelector(
             '[role="gridcell"]:not(.outside)',
