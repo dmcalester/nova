@@ -685,3 +685,126 @@ test('removing the disabled attribute restores nav buttons', async ({ page }) =>
   // Re-enabling must also restore the grid's single tab stop.
   expect(r).toEqual({ prev: false, tabbable: 1 });
 });
+
+test('picker adopts the paired input value on connect', async ({ page }) => {
+  expect(await getVal(page, '#el-paired')).toBe('2026-02-09');
+  expect(await monthLabel(page, '#el-paired')).toBe('February 2026');
+});
+
+test('picker selection writes through to the paired input', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const picker = document.querySelector('#el-paired');
+    picker.shadowRoot.querySelector('[data-date="2026-02-18"]').click();
+    return {
+      picker: picker.value,
+      input: document.querySelector('#paired-input').value,
+    };
+  });
+  expect(r).toEqual({ picker: '2026-02-18', input: '2026-02-18' });
+});
+
+test('input keyboard edit (input event) updates the picker', async ({ page }) => {
+  // Keyboard editing fires `input`, not `change` — the picker must catch it.
+  const r = await page.evaluate(() => {
+    const input = document.querySelector('#paired-input');
+    input.setSegmentValueByName('day', 22);
+    return {
+      input: input.value,
+      picker: document.querySelector('#el-paired').value,
+    };
+  });
+  expect(r.input).toBe('2026-02-22');
+  expect(r.picker).toBe('2026-02-22');
+});
+
+test('input paste (change event) updates the picker', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const input = document.querySelector('#paired-input');
+    const dt = new DataTransfer();
+    dt.setData('text/plain', '2026-09-30');
+    input.shadowRoot.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }),
+    );
+    return {
+      input: input.value,
+      picker: document.querySelector('#el-paired').value,
+      label: document.querySelector('#el-paired').shadowRoot
+        .querySelector('.month-label').textContent,
+    };
+  });
+  expect(r.input).toBe('2026-09-30');
+  expect(r.picker).toBe('2026-09-30');
+  expect(r.label).toBe('September 2026');
+});
+
+test('picker write-back does not echo into an infinite loop', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const picker = document.querySelector('#el-paired');
+    const input = document.querySelector('#paired-input');
+    let pickerChanges = 0;
+    let inputEvents = 0;
+    picker.addEventListener('change', () => pickerChanges++);
+    input.addEventListener('input', () => inputEvents++);
+    input.addEventListener('change', () => inputEvents++);
+    picker.shadowRoot.querySelector('[data-date="2026-02-11"]').click();
+    return { pickerChanges, inputEvents, value: input.value };
+  });
+  expect(r.pickerChanges).toBe(1);
+  expect(r.inputEvents).toBe(0); // programmatic .value = is silent
+  expect(r.value).toBe('2026-02-11');
+});
+
+test('grid format is independent of the paired input display', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const picker = document.querySelector('#el-paired-ordinal');
+    return {
+      pickerValue: picker.value,
+      cellText: picker.shadowRoot
+        .querySelector('[data-date="2026-06-15"]').textContent,
+      inputValue: document.querySelector('#paired-input-2').value,
+    };
+  });
+  // 2026-06-15 is day 166 of the year.
+  expect(r.cellText).toBe('166');
+  expect(r.pickerValue).toBe('2026-06-15');
+  expect(r.inputValue).toBe('2026-06-15');
+});
+
+test('dangling for reference reports nova-error and still works standalone', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const errors = [];
+    document.addEventListener('nova-error', (e) => errors.push(e.detail.code));
+    const el = document.createElement('nova-date-picker');
+    el.setAttribute('for', 'nope-not-here');
+    document.body.append(el);
+    await new Promise((r) => requestAnimationFrame(r));
+    const cell = el.shadowRoot.querySelector('[role="gridcell"]:not(.outside)');
+    cell.click();
+    return { errors, value: el.value, clicked: cell.dataset.date };
+  });
+  expect(r.errors).toContain('unresolved-for');
+  expect(r.value).toBe(r.clicked);
+});
+
+test('changing the for attribute rebinds to the new input', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const picker = document.querySelector('#el-paired');
+    picker.setAttribute('for', 'paired-input-2');
+    return { picker: picker.value, target: document.querySelector('#paired-input-2').value };
+  });
+  expect(r.picker).toBe(r.target);
+});
+
+test('disconnecting the picker removes its listeners', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const picker = document.querySelector('#el-paired');
+    const input = document.querySelector('#paired-input');
+    const before = picker.value;
+    picker.remove();
+    input.setSegmentValueByName('day', 5);
+    return { before, after: picker.value, input: input.value };
+  });
+  // Picker is detached: it must not track further input edits.
+  expect(r.after).toBe(r.before);
+  expect(r.input).not.toBe(r.before);
+});

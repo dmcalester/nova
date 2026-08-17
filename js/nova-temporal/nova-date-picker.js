@@ -169,7 +169,7 @@ export function weekdayHeaders(weekStart) {
 
 export class NovaDatePicker extends HTMLElement {
    static get observedAttributes() {
-      return ["value", "week-start", "format", "min", "max", "disabled", "readonly"];
+      return ["value", "week-start", "format", "min", "max", "disabled", "readonly", "for"];
    }
 
    /** @type {Temporal.PlainDate|null} */
@@ -185,6 +185,9 @@ export class NovaDatePicker extends HTMLElement {
    /** @type {HTMLElement|null} */
    #doyBadge = null;
    #lastReportedBound = { min: null, max: null };
+   /** @type {HTMLElement|null} */
+   #target = null;
+   #syncing = false;
 
    constructor() {
       super();
@@ -234,11 +237,26 @@ export class NovaDatePicker extends HTMLElement {
       // disconnected and couldn't bubble to document listeners. Reset the
       // dedupe here so the first post-connection render re-reports it.
       this.#lastReportedBound = { min: null, max: null };
+      this.#bindTarget();
       this.#render();
+   }
+
+   disconnectedCallback() {
+      this.#unbindTarget();
    }
 
    attributeChangedCallback(name, oldVal, newVal) {
       if (oldVal === newVal) return;
+
+      if (name === "for") {
+         if (this.isConnected) {
+            this.#unbindTarget();
+            this.#bindTarget();
+            this.#render();
+         }
+         return;
+      }
+
       if (name === "value") {
          this.#readValueAttribute();
          this.#render();
@@ -380,6 +398,74 @@ export class NovaDatePicker extends HTMLElement {
       this.#setValue(this.getAttribute("value") || "");
    }
 
+   /**
+    * Resolve and attach to the element named by `for`.
+    *
+    * Listens for BOTH `input` and `change`: nova-input-date fires `input` on
+    * keyboard edits and `change` on paste, so either alone would miss half
+    * the user's edits.
+    */
+   #bindTarget() {
+      const id = this.getAttribute("for");
+      if (!id) return;
+      const root = this.getRootNode();
+      const found =
+         (root.getElementById && root.getElementById(id)) ||
+         document.getElementById(id);
+      if (!found) {
+         reportNovaError(
+            this,
+            "unresolved-for",
+            `nova-date-picker: no element found with id "${id}"`,
+            { for: id },
+         );
+         return;
+      }
+      this.#target = found;
+      found.addEventListener("input", this.#onTargetChanged);
+      found.addEventListener("change", this.#onTargetChanged);
+      this.#adoptFromTarget();
+   }
+
+   #unbindTarget() {
+      if (!this.#target) return;
+      this.#target.removeEventListener("input", this.#onTargetChanged);
+      this.#target.removeEventListener("change", this.#onTargetChanged);
+      this.#target = null;
+   }
+
+   /** Pull the target's current value into the grid. */
+   #adoptFromTarget() {
+      if (!this.#target) return;
+      const raw = this.#target.value;
+      if (!raw) return;
+      const pd = parseAnyDate(String(raw).trim());
+      if (!pd) return;
+      this.#value = pd;
+      this.#view = pd.toPlainYearMonth();
+      this.#focusDate = pd;
+   }
+
+   #onTargetChanged = () => {
+      if (this.#syncing) return;
+      this.#adoptFromTarget();
+      this.#render();
+   };
+
+   /** Push the current selection to the bound input, if any. */
+   #writeToTarget() {
+      if (!this.#target || !this.#value) return;
+      this.#syncing = true;
+      try {
+         this.#target.value = this.#value.toString();
+      } catch {
+         // The input rejected it (e.g. its own min/max). It owns that verdict;
+         // the grid keeps its selection and does not try to override.
+      } finally {
+         this.#syncing = false;
+      }
+   }
+
    /** @param {{months?: number, years?: number}} delta */
    #shiftView(delta) {
       this.#view = this.#view.add(delta);
@@ -510,6 +596,7 @@ export class NovaDatePicker extends HTMLElement {
       this.#value = date;
       this.#view = date.toPlainYearMonth();
       this.#render();
+      this.#writeToTarget();
       this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
    }
 
