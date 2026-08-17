@@ -297,6 +297,13 @@ export class NovaDatePicker extends HTMLElement {
    /** @param {{months?: number, years?: number}} delta */
    #shiftView(delta) {
       this.#view = this.#view.add(delta);
+      // Move the roving focus into the new month. Without this, a later arrow
+      // key would read a focus date from the month we just paged away from and
+      // snap the view back, silently discarding the page.
+      const day = this.#effectiveFocusDate().day;
+      this.#focusDate = this.#view.toPlainDate({
+         day: Math.min(day, this.#view.daysInMonth),
+      });
       this.#render();
    }
 

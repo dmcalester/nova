@@ -337,16 +337,17 @@ test('paging far from the selection still leaves the grid tabbable', async ({ pa
 });
 
 test('external value assignment keeps exactly one cell in the tab order', async ({ page }) => {
+  // Arrow first so #focusDate is genuinely set and diverged from the new value.
+  await pressInGrid(page, 'Shift+PageDown');   // focus -> 2027-02-09
   const r = await page.evaluate(() => {
     const el = document.querySelector('#el');
-    el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').focus();
-    return { before: el.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length,
-             after: (el.value = '2027-11-03',
-                     el.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length),
-             focus: el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').dataset.date };
+    el.value = '2027-11-03';
+    return {
+      count: el.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length,
+      focus: el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').dataset.date,
+    };
   });
-  expect(r.before).toBe(1);
-  expect(r.after).toBe(1);
+  expect(r.count).toBe(1);
   expect(r.focus).toBe('2027-11-03');
 });
 
@@ -361,4 +362,42 @@ test('keyboard focus still survives a subsequent page', async ({ page }) => {
   const n = await page.evaluate(() => document.querySelector('#el')
     .shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length);
   expect(n).toBe(1);
+});
+
+test('paging moves the roving focus into the new month', async ({ page }) => {
+  const d = await page.evaluate(() => {
+    const el = document.querySelector('#el');   // value 2026-02-09
+    el.shadowRoot.querySelector('.nav-next').click();
+    return el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').dataset.date;
+  });
+  // Day-of-month carried forward from Feb 9 into March.
+  expect(d).toBe('2026-03-09');
+});
+
+test('arrowing after a page continues from the new month, not the old one', async ({ page }) => {
+  await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.shadowRoot.querySelector('.nav-next').click();
+    el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').focus();
+  });
+  await page.keyboard.press('ArrowRight');
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    return {
+      focus: el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').dataset.date,
+      label: el.shadowRoot.querySelector('.month-label').textContent,
+    };
+  });
+  expect(r.focus).toBe('2026-03-10');
+  expect(r.label).toBe('March 2026');
+});
+
+test('paging into a shorter month clamps the focused day', async ({ page }) => {
+  const d = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.value = '2026-01-31';
+    el.shadowRoot.querySelector('.nav-next').click();   // Jan -> Feb 2026 (28 days)
+    return el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').dataset.date;
+  });
+  expect(d).toBe('2026-02-28');
 });
