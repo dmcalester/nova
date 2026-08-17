@@ -808,3 +808,46 @@ test('disconnecting the picker removes its listeners', async ({ page }) => {
   expect(r.after).toBe(r.before);
   expect(r.input).not.toBe(r.before);
 });
+
+test('clearing the bound input clears the picker selection', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const input = document.querySelector('#paired-input');
+    const picker = document.querySelector('#el-paired');
+    input.value = '';                     // programmatic: silent, so poke the picker directly
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    return {
+      input: input.value,
+      picker: picker.value,
+      selected: picker.shadowRoot.querySelectorAll('[aria-selected="true"]').length,
+    };
+  });
+  expect(r.input).toBe('');
+  expect(r.picker).toBe('');
+  expect(r.selected).toBe(0);
+});
+
+test('clearing the bound input keeps exactly one cell in the tab order', async ({ page }) => {
+  const n = await page.evaluate(() => {
+    const input = document.querySelector('#paired-input');
+    const picker = document.querySelector('#el-paired');
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    return picker.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length;
+  });
+  expect(n).toBe(1);
+});
+
+test('clearing then re-entering a date in the bound input re-syncs the picker', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const input = document.querySelector('#paired-input');
+    const picker = document.querySelector('#el-paired');
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    const cleared = picker.value;
+    input.value = '2026-08-20';
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    return { cleared, restored: picker.value };
+  });
+  expect(r.cleared).toBe('');
+  expect(r.restored).toBe('2026-08-20');
+});

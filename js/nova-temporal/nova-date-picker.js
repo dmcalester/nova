@@ -438,7 +438,14 @@ export class NovaDatePicker extends HTMLElement {
    #adoptFromTarget() {
       if (!this.#target) return;
       const raw = this.#target.value;
-      if (!raw) return;
+      if (!raw) {
+         // An empty bound input is a real state, not a no-op: mirror it so the
+         // two can't silently disagree. #view is left alone so the operator
+         // keeps their place in the calendar.
+         this.#value = null;
+         this.#focusDate = null;
+         return;
+      }
       const pd = parseAnyDate(String(raw).trim());
       if (!pd) return;
       this.#value = pd;
