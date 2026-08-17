@@ -477,3 +477,29 @@ test('invalid format value falls back to gregorian', async ({ page }) => {
   });
   expect(r).toBe('9');
 });
+
+test('both format shows no DOY badge (per-cell spans already disambiguate)', async ({ page }) => {
+  const badge = await page.evaluate(() => document.querySelector('#el-both')
+    .shadowRoot.querySelector('.doy-badge'));
+  expect(badge).toBe(null);
+});
+
+test('DOY badge does not accumulate across re-renders or format switches', async ({ page }) => {
+  const counts = await page.evaluate(() => {
+    const el = document.querySelector('#el-ordinal');
+    const n = () => el.shadowRoot.querySelectorAll('.doy-badge').length;
+    el.shadowRoot.querySelector('.nav-next').click();
+    el.shadowRoot.querySelector('.nav-next').click();
+    const afterPaging = n();
+    el.setAttribute('format', 'both');
+    const afterBoth = n();
+    el.setAttribute('format', 'ordinal');
+    const backToOrdinal = n();
+    el.setAttribute('format', 'gregorian');
+    const afterGregorian = n();
+    return { afterPaging, afterBoth, backToOrdinal, afterGregorian };
+  });
+  expect(counts).toEqual({
+    afterPaging: 1, afterBoth: 0, backToOrdinal: 1, afterGregorian: 0,
+  });
+});
