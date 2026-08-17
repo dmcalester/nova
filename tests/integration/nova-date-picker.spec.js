@@ -401,3 +401,79 @@ test('paging into a shorter month clamps the focused day', async ({ page }) => {
   });
   expect(d).toBe('2026-02-28');
 });
+
+const cellText = (page, sel, date) =>
+  page.evaluate(({ s, d }) => document.querySelector(s).shadowRoot
+    .querySelector(`[data-date="${d}"]`).textContent, { s: sel, d: date });
+
+test('gregorian format shows day-of-month', async ({ page }) => {
+  expect(await cellText(page, '#el', '2026-02-09')).toBe('9');
+});
+
+test('ordinal format shows zero-padded day-of-year', async ({ page }) => {
+  // 2026-02-09 is day 40 of the year.
+  expect(await cellText(page, '#el-ordinal', '2026-02-09')).toBe('040');
+});
+
+test('ordinal format keeps a gregorian month header for navigation', async ({ page }) => {
+  expect(await monthLabel(page, '#el-ordinal')).toBe('February 2026');
+});
+
+test('ordinal format marks the grid with a DOY badge', async ({ page }) => {
+  const badge = await page.evaluate(() => document.querySelector('#el-ordinal')
+    .shadowRoot.querySelector('.doy-badge')?.textContent);
+  expect(badge).toBe('DOY');
+});
+
+test('gregorian format has no DOY badge', async ({ page }) => {
+  const badge = await page.evaluate(() => document.querySelector('#el')
+    .shadowRoot.querySelector('.doy-badge'));
+  expect(badge).toBe(null);
+});
+
+test('both format shows day-of-month primary and day-of-year secondary', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const cell = document.querySelector('#el-both').shadowRoot
+      .querySelector('[data-date="2026-02-09"]');
+    return {
+      dom: cell.querySelector('.dom').textContent,
+      doy: cell.querySelector('.doy').textContent,
+    };
+  });
+  expect(r).toEqual({ dom: '9', doy: '040' });
+});
+
+test('changing format re-renders without changing the value', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.setAttribute('format', 'ordinal');
+    return {
+      value: el.value,
+      text: el.shadowRoot.querySelector('[data-date="2026-02-09"]').textContent,
+    };
+  });
+  expect(r.value).toBe('2026-02-09');
+  expect(r.text).toBe('040');
+});
+
+test('value stays YYYY-MM-DD in ordinal format', async ({ page }) => {
+  expect(await getVal(page, '#el-ordinal')).toBe('2026-02-09');
+});
+
+test('day-of-year is padded to three digits in early January', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el-ordinal');
+    el.value = '2026-01-01';
+    return el.shadowRoot.querySelector('[data-date="2026-01-01"]').textContent;
+  });
+  expect(r).toBe('001');
+});
+
+test('invalid format value falls back to gregorian', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.setAttribute('format', 'nonsense');
+    return el.shadowRoot.querySelector('[data-date="2026-02-09"]').textContent;
+  });
+  expect(r).toBe('9');
+});

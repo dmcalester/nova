@@ -119,6 +119,15 @@ pickerSheet.replaceSync(`
     opacity: 0.7;
     line-height: 1;
   }
+
+  .doy-badge {
+    font-size: 0.625em;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+    border: 1px solid currentColor;
+    border-radius: 0.2rem;
+    padding-inline: 0.25rem;
+  }
 `);
 
 /**
@@ -155,7 +164,7 @@ export function weekdayHeaders(weekStart) {
 
 export class NovaDatePicker extends HTMLElement {
    static get observedAttributes() {
-      return ["value", "week-start"];
+      return ["value", "week-start", "format"];
    }
 
    /** @type {Temporal.PlainDate|null} */
@@ -166,6 +175,8 @@ export class NovaDatePicker extends HTMLElement {
    #monthLabel;
    /** @type {Temporal.PlainDate|null} */
    #focusDate = null;
+   /** @type {HTMLElement|null} */
+   #doyBadge = null;
 
    constructor() {
       super();
@@ -215,7 +226,7 @@ export class NovaDatePicker extends HTMLElement {
       if (name === "value") {
          this.#readValueAttribute();
          this.#render();
-      } else if (name === "week-start") {
+      } else if (name === "week-start" || name === "format") {
          this.#render();
       }
    }
@@ -223,6 +234,12 @@ export class NovaDatePicker extends HTMLElement {
    /** @returns {"monday"|"sunday"} */
    get weekStart() {
       return this.getAttribute("week-start") === "sunday" ? "sunday" : "monday";
+   }
+
+   /** @returns {"gregorian"|"ordinal"|"both"} */
+   get format() {
+      const f = this.getAttribute("format");
+      return f === "ordinal" || f === "both" ? f : "gregorian";
    }
 
    /** @returns {string} "YYYY-MM-DD", or "" when nothing is selected */
@@ -438,14 +455,45 @@ export class NovaDatePicker extends HTMLElement {
    }
 
    /**
-    * Fill a day cell's contents. Overridden in behavior by the `format`
-    * attribute in a later task; gregorian-only for now.
-    *
     * @param {HTMLElement} cell
     * @param {Temporal.PlainDate} date
     */
    #fillCell(cell, date) {
+      const format = this.format;
+      const doy = String(date.dayOfYear).padStart(3, "0");
+
+      if (format === "ordinal") {
+         cell.textContent = doy;
+         return;
+      }
+      if (format === "both") {
+         const dom = document.createElement("span");
+         dom.className = "dom";
+         dom.textContent = String(date.day);
+         const doyEl = document.createElement("span");
+         doyEl.className = "doy";
+         doyEl.textContent = doy;
+         cell.append(dom, doyEl);
+         return;
+      }
       cell.textContent = String(date.day);
+   }
+
+   /**
+    * Show a "DOY" marker beside the month label in ordinal mode, so the cell
+    * numbers aren't misread as days-of-month.
+    */
+   #syncDoyBadge() {
+      const wanted = this.format === "ordinal";
+      if (wanted && !this.#doyBadge) {
+         this.#doyBadge = document.createElement("span");
+         this.#doyBadge.className = "doy-badge";
+         this.#doyBadge.textContent = "DOY";
+         this.#monthLabel.after(this.#doyBadge);
+      } else if (!wanted && this.#doyBadge) {
+         this.#doyBadge.remove();
+         this.#doyBadge = null;
+      }
    }
 
    #render() {
@@ -454,6 +502,8 @@ export class NovaDatePicker extends HTMLElement {
 
       this.#monthLabel.textContent =
          `${MONTH_NAMES[this.#view.month - 1]} ${this.#view.year}`;
+
+      this.#syncDoyBadge();
 
       const selected = this.#value ? this.#value.toString() : null;
       const dates = buildMonthGrid(this.#view, this.weekStart);
