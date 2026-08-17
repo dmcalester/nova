@@ -94,6 +94,7 @@ pickerSheet.replaceSync(`
   }
 
   [role="gridcell"] {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -105,8 +106,44 @@ pickerSheet.replaceSync(`
     user-select: none;
   }
 
+  /* Hover mirrors the input family, which signals hover through border and
+     text rather than fill (--input-background-color--hover is aliased to the
+     base background, so a fill-based hover would be invisible). The ring is
+     inset via box-shadow so it costs no layout and can't collide with the
+     focus outline. Out-of-range days are excluded — they already say
+     not-allowed, so a hover affordance there would be a lie. */
+  [role="gridcell"]:not(.out-of-range):hover {
+    color: var(--input-text-color--hover);
+    box-shadow: inset 0 0 0 1px var(--input-border-color--hover);
+    transition: var(--transition-input-in);
+  }
+
+  [role="gridcell"][aria-selected="true"] {
+    background-color: var(--input-background-color--selected);
+    color: var(--input-text-color--selected);
+  }
+
+  /* Today's dot is currentColor so it inverts along with the text when it
+     lands on the selected cell, instead of vanishing into the fill. */
+  .today::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 3px;
+    inline-size: 3px;
+    block-size: 3px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  /* format="both" stacks two numbers in the cell, and the day-of-year line
+     runs into the dot's slot. Reserve space for it so the marker sits under
+     the numbers rather than on top of them. */
+  :host([format="both"]) [role="gridcell"] {
+    padding-block-end: 6px;
+  }
+
   [role="gridcell"]:focus-visible {
-    outline: 2px solid var(--input-focus-color, currentColor);
+    outline: 2px solid var(--input-text-color--focus);
     outline-offset: -2px;
   }
 
@@ -777,6 +814,10 @@ export class NovaDatePicker extends HTMLElement {
       const min = this.#bound("min");
       const max = this.#bound("max");
 
+      // CSS can't know which cell is today; resolve it once per render.
+      // UTC, consistent with the `n` hotkey and the library's Zulu default.
+      const todayStr = Temporal.Now.plainDateISO("UTC").toString();
+
       for (let week = 0; week < 6; week++) {
          const row = document.createElement("div");
          row.setAttribute("role", "row");
@@ -793,6 +834,7 @@ export class NovaDatePicker extends HTMLElement {
             }
             cell.tabIndex = !this.disabled && iso === focusStr ? 0 : -1;
             if (date.month !== this.#view.month) cell.classList.add("outside");
+            if (iso === todayStr) cell.classList.add("today");
             if (selected === iso) cell.setAttribute("aria-selected", "true");
             this.#fillCell(cell, date);
             row.appendChild(cell);

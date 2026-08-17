@@ -1090,3 +1090,113 @@ test('component is exported from the package index', async ({ page }) => {
   });
   expect(ok).toBe(true);
 });
+
+// ── Visual states: hover, selected, today ───────────────────────────────────
+
+test('the selected day gets the inverted fill', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const sr = document.querySelector('#el').shadowRoot;
+    const sel = sr.querySelector('[aria-selected="true"]');
+    const plain = sr.querySelector('[data-date="2026-02-17"]');
+    const bg = (el) => getComputedStyle(el).backgroundColor;
+    const fg = (el) => getComputedStyle(el).color;
+    return { selDate: sel.dataset.date, selBg: bg(sel), selFg: fg(sel),
+             plainBg: bg(plain), plainFg: fg(plain) };
+  });
+  expect(r.selDate).toBe('2026-02-09');
+  // The selected cell must differ from an ordinary cell on BOTH axes.
+  expect(r.selBg).not.toBe(r.plainBg);
+  expect(r.selFg).not.toBe(r.plainFg);
+  // And it must be a real painted fill, not transparent.
+  expect(r.selBg).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('hovering a day paints an inset ring without shifting layout', async ({ page }) => {
+  const cell = page.locator('#el').locator('[data-date="2026-02-17"]');
+  const before = await page.evaluate(() => {
+    const c = document.querySelector('#el').shadowRoot
+      .querySelector('[data-date="2026-02-17"]');
+    const cs = getComputedStyle(c);
+    return { shadow: cs.boxShadow, w: c.getBoundingClientRect().width };
+  });
+  await cell.hover();
+  const after = await page.evaluate(() => {
+    const c = document.querySelector('#el').shadowRoot
+      .querySelector('[data-date="2026-02-17"]');
+    const cs = getComputedStyle(c);
+    return { shadow: cs.boxShadow, w: c.getBoundingClientRect().width };
+  });
+  expect(before.shadow).toBe('none');
+  expect(after.shadow).toContain('inset');
+  // Inset ring, so the cell must not change size.
+  expect(after.w).toBe(before.w);
+});
+
+test('out-of-range days get no hover ring', async ({ page }) => {
+  const cell = page.locator('#el-bounds').locator('[data-date="2026-02-03"]');
+  await cell.hover();
+  const shadow = await page.evaluate(() => getComputedStyle(
+    document.querySelector('#el-bounds').shadowRoot
+      .querySelector('[data-date="2026-02-03"]')).boxShadow);
+  expect(shadow).toBe('none');
+});
+
+test('adjacent-month days still get a hover ring (they are selectable)', async ({ page }) => {
+  const cell = page.locator('#el').locator('[data-date="2026-03-04"]');
+  await cell.hover();
+  const shadow = await page.evaluate(() => getComputedStyle(
+    document.querySelector('#el').shadowRoot
+      .querySelector('[data-date="2026-03-04"]')).boxShadow);
+  expect(shadow).toContain('inset');
+});
+
+test('today is marked, and only today', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el-empty');   // view starts on today's month
+    const marked = [...el.shadowRoot.querySelectorAll('.today')];
+    return { count: marked.length, date: marked[0]?.dataset.date,
+             today: Temporal.Now.plainDateISO('UTC').toString() };
+  });
+  expect(r.count).toBe(1);
+  expect(r.date).toBe(r.today);
+});
+
+test('the today dot is painted via ::after so it survives the selected fill', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el-empty');
+    const cell = el.shadowRoot.querySelector('.today');
+    const dot = getComputedStyle(cell, '::after');
+    return { content: dot.content, bg: dot.backgroundColor };
+  });
+  expect(r.content).not.toBe('none');
+  expect(r.bg).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('a month with no today has no marker', async ({ page }) => {
+  // #el views February 2026, which is not the current month.
+  const n = await page.evaluate(() => document.querySelector('#el')
+    .shadowRoot.querySelectorAll('.today').length);
+  expect(n).toBe(0);
+});
+
+test('focus ring uses the real focus token, not a currentColor fallback', async ({ page }) => {
+  // The old rule referenced --input-focus-color, which does not exist anywhere
+  // in the repo, so it silently resolved to currentColor. Pin the outline to
+  // the token that does exist, and prove it differs from currentColor.
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    const cell = el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]');
+    cell.focus();
+    const cs = getComputedStyle(cell);
+    // Resolve the token through a throwaway probe so we compare like with like.
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--input-text-color--focus)';
+    el.shadowRoot.appendChild(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return { outline: cs.outlineColor, text: cs.color, resolved };
+  });
+  expect(r.resolved).not.toBe('');
+  expect(r.outline).toBe(r.resolved);
+  expect(r.outline).not.toBe(r.text); // would be equal under currentColor
+});

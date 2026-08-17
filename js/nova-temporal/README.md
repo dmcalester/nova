@@ -200,6 +200,23 @@ just as it does on the `nova-input-*` inputs.) If `readonly` is set, or today
 falls outside `min`/`max`, `n` navigates to today without selecting it. The
 grid uses a roving tabindex, so it occupies a single tab stop.
 
+### Day states
+
+Four states can stack on one cell. They layer in this order:
+
+| State | Treatment |
+|-------|-----------|
+| Selected | Inverted fill — `--input-background-color--selected` / `--input-text-color--selected` |
+| Hover | Inset 1px ring in `--input-border-color--hover`, plus `--input-text-color--hover`. Not applied to out-of-range days, which are already `not-allowed` |
+| Today | Small dot beneath the number, in `currentColor` so it inverts on the selected cell instead of vanishing into the fill |
+| Focus | 2px inset outline in `--input-text-color--focus`, drawn over everything else |
+
+The hover ring is an inset `box-shadow` rather than a border, so it costs no
+layout and can't collide with the focus outline. "Today" is the **UTC**
+calendar day, consistent with the `n` hotkey and the library's Zulu default —
+an operator working near local midnight may see it on what they'd call
+tomorrow. Zone-aware display is deferred library-wide.
+
 ### Pairing example
 
 ```html
@@ -812,9 +829,11 @@ Components inherit all styling from page-level CSS custom properties. Key tokens
 | `--input-border-radius` | Border radius |
 | `--input-padding` | Internal padding |
 | `--input-height` | Explicit height (default: `auto`) |
-| `--input-border-color--hover` | Hover border color |
-| `--input-background-color--selected` | Focused segment background |
-| `--input-text-color--selected` | Focused segment text color |
+| `--input-border-color--hover` | Hover border color (also the hover ring on a `nova-date-picker` day) |
+| `--input-text-color--hover` | Hover text color |
+| `--input-text-color--focus` | Focus outline color on a `nova-date-picker` day |
+| `--input-background-color--selected` | Focused segment background; also the selected day's fill in `nova-date-picker` |
+| `--input-text-color--selected` | Focused segment text color; also the selected day's text in `nova-date-picker` |
 | `--input-text-color--disabled` | Disabled text color |
 | `--input-background-color--disabled` | Disabled background |
 | `--input-border-color--disabled` | Disabled border color |
