@@ -88,9 +88,14 @@ On `connectedCallback`, if `for` is set:
    to light-DOM children — same flexibility as `<label for>`).
 2. Read its current `.value`, use it as the grid's initial displayed month
    and selection.
-3. Add a `change` listener on the referenced input; on fire, re-read
-   `.value` and update the grid's display (no-op if unchanged, to avoid
-   feedback loops).
+3. Add **both** an `input` and a `change` listener on the referenced input;
+   on fire, re-read `.value` and update the grid's display (guarded against
+   feedback loops while the grid is writing back). Both are required because
+   `nova-input-date`'s event contract is: keyboard edits fire `input` only
+   and never `change`; paste fires both; a programmatic `.value =` fires
+   neither. A `change` listener alone would miss every keyboard edit, and
+   paste's double-fire is harmless since re-reading the same value is a
+   no-op.
 
 When the grid's own selection changes (user picks a day):
 1. Update the grid's own `value`/`temporal` and dispatch its own `change`.
@@ -152,9 +157,16 @@ spurious `change` events while browsing.
 
 ## Styling
 
-New file `css/components/nova-date-picker.css`, following the same token
-usage as `css/nova-form-controls.css` (`--input-*` custom properties, etc.)
-rather than inventing a parallel token set.
+Styles live in an inline constructable `CSSStyleSheet` inside the module,
+adopted via `createNovaStyleSheets()` — the same arrangement as
+`js/nova-temporal/nova-clock.js`. A light-DOM file under `css/components/`
+would not work: a linked stylesheet cannot reach into a shadow root, so the
+grid would render unstyled.
+
+The sheet still uses the shared `--input-*` custom properties from
+`css/nova-form-controls.css` rather than inventing a parallel token set;
+custom properties inherit through the shadow boundary, so page-level theming
+continues to apply.
 
 ## Testing plan
 
