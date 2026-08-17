@@ -317,3 +317,48 @@ test('n does nothing without the hotkeys attribute', async ({ page }) => {
   await pressInGrid(page, 'n');
   expect(await focusedDate(page)).toBe('2026-02-09');
 });
+
+test('paging the view keeps exactly one cell in the tab order', async ({ page }) => {
+  const n = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.shadowRoot.querySelector('.nav-next').click();
+    return el.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length;
+  });
+  expect(n).toBe(1);
+});
+
+test('paging far from the selection still leaves the grid tabbable', async ({ page }) => {
+  const n = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    for (let i = 0; i < 6; i++) el.shadowRoot.querySelector('.nav-next').click();
+    return el.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length;
+  });
+  expect(n).toBe(1);
+});
+
+test('external value assignment keeps exactly one cell in the tab order', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').focus();
+    return { before: el.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length,
+             after: (el.value = '2027-11-03',
+                     el.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length),
+             focus: el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').dataset.date };
+  });
+  expect(r.before).toBe(1);
+  expect(r.after).toBe(1);
+  expect(r.focus).toBe('2027-11-03');
+});
+
+test('keyboard focus still survives a subsequent page', async ({ page }) => {
+  // After paging, the grid must still be drivable by keyboard.
+  await page.evaluate(() => {
+    const el = document.querySelector('#el');
+    el.shadowRoot.querySelector('.nav-next').click();
+    el.shadowRoot.querySelector('[role="gridcell"][tabindex="0"]').focus();
+  });
+  await page.keyboard.press('ArrowRight');
+  const n = await page.evaluate(() => document.querySelector('#el')
+    .shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length);
+  expect(n).toBe(1);
+});

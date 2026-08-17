@@ -245,6 +245,7 @@ export class NovaDatePicker extends HTMLElement {
    set temporal(t) {
       if (t == null) {
          this.#value = null;
+         this.#focusDate = null;
          this.#render();
          return;
       }
@@ -256,6 +257,7 @@ export class NovaDatePicker extends HTMLElement {
       }
       this.#value = t;
       this.#view = t.toPlainYearMonth();
+      this.#focusDate = null;
       this.#render();
    }
 
@@ -268,11 +270,13 @@ export class NovaDatePicker extends HTMLElement {
    #setValue(v) {
       if (v === "" || v == null) {
          this.#value = null;
+         this.#focusDate = null;
          return;
       }
       const pd = parseAnyDate(String(v).trim());
       if (!pd) {
          this.#value = null;
+         this.#focusDate = null;
          reportNovaError(
             this,
             "invalid-value",
@@ -283,6 +287,7 @@ export class NovaDatePicker extends HTMLElement {
       }
       this.#value = pd;
       this.#view = pd.toPlainYearMonth();
+      this.#focusDate = null;
    }
 
    #readValueAttribute() {
@@ -463,6 +468,13 @@ export class NovaDatePicker extends HTMLElement {
             row.appendChild(cell);
          }
          this.#grid.appendChild(row);
+      }
+
+      if (!this.#grid.querySelector('[role="gridcell"][tabindex="0"]')) {
+         const first = this.#grid.querySelector(
+            '[role="gridcell"]:not(.outside)',
+         );
+         if (first) first.tabIndex = 0;
       }
    }
 }
