@@ -301,12 +301,64 @@ test('moving focus past the month edge pages the view', async ({ page }) => {
   expect(await monthLabel(page)).toBe('February 2027');
 });
 
-test('hotkeys: n jumps focus to today without committing', async ({ page }) => {
+// `n` is a command key, not a navigation key: it means "set to now" here just
+// as it does on every nova-input-* component, so it commits rather than only
+// moving focus. Arrows/Home/End/PageUp are the navigation keys that must not
+// commit.
+test('hotkeys: n selects today and moves focus to it', async ({ page }) => {
   await pressInGrid(page, 'n', '#el-hotkeys');
   const r = await page.evaluate(() => ({
     focus: document.querySelector('#el-hotkeys').shadowRoot
       .querySelector('[role="gridcell"][tabindex="0"]').dataset.date,
     value: document.querySelector('#el-hotkeys').value,
+    today: Temporal.Now.plainDateISO('UTC').toString(),
+  }));
+  expect(r.focus).toBe(r.today);
+  expect(r.value).toBe(r.today);
+});
+
+test('hotkeys: n fires change', async ({ page }) => {
+  const fired = await page.evaluate(() => {
+    const el = document.querySelector('#el-hotkeys');
+    let n = 0;
+    el.addEventListener('change', () => n++);
+    window.__count = () => n;
+    return null;
+  });
+  await pressInGrid(page, 'n', '#el-hotkeys');
+  expect(await page.evaluate(() => window.__count())).toBe(1);
+});
+
+test('hotkeys: n writes today through to the bound input', async ({ page }) => {
+  await pressInGrid(page, 'n', '#el-paired-hotkeys');
+  const r = await page.evaluate(() => ({
+    picker: document.querySelector('#el-paired-hotkeys').value,
+    input: document.querySelector('#paired-input-hk').value,
+    today: Temporal.Now.plainDateISO('UTC').toString(),
+  }));
+  expect(r.picker).toBe(r.today);
+  expect(r.input).toBe(r.today);
+});
+
+test('hotkeys: n on a readonly picker navigates but does not select', async ({ page }) => {
+  await pressInGrid(page, 'n', '#el-readonly-hotkeys');
+  const r = await page.evaluate(() => ({
+    focus: document.querySelector('#el-readonly-hotkeys').shadowRoot
+      .querySelector('[role="gridcell"][tabindex="0"]').dataset.date,
+    value: document.querySelector('#el-readonly-hotkeys').value,
+    today: Temporal.Now.plainDateISO('UTC').toString(),
+  }));
+  expect(r.focus).toBe(r.today);
+  expect(r.value).toBe('2026-02-09');
+});
+
+test('hotkeys: n navigates to an out-of-range today without selecting it', async ({ page }) => {
+  // Bounds are 2026-02-05..2026-02-20; today is outside that window.
+  await pressInGrid(page, 'n', '#el-bounds-hotkeys');
+  const r = await page.evaluate(() => ({
+    focus: document.querySelector('#el-bounds-hotkeys').shadowRoot
+      .querySelector('[role="gridcell"][tabindex="0"]').dataset.date,
+    value: document.querySelector('#el-bounds-hotkeys').value,
     today: Temporal.Now.plainDateISO('UTC').toString(),
   }));
   expect(r.focus).toBe(r.today);

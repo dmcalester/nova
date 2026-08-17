@@ -152,7 +152,7 @@ field; the picker is a view/controller on top of it. Used standalone (no
 | `week-start` | `monday` `sunday` | `monday` | First column of the grid |
 | `min` | calendar date string | — | Earliest selectable date (inclusive) |
 | `max` | calendar date string | — | Latest selectable date (inclusive) |
-| `hotkeys` | boolean | — | Enables `n` (move focus to today; does not select it or fire `change`) |
+| `hotkeys` | boolean | — | Enables `n` (set to now — selects today's Zulu calendar day, matching the `nova-input-*` family) |
 | `disabled` | boolean | — | Grid is inert and removed from the tab order |
 | `readonly` | boolean | — | Grid is navigable but the selection cannot change |
 
@@ -191,11 +191,14 @@ is never restricted.
 | `PageDown` / `PageUp` | ±1 month |
 | `Shift+PageDown` / `Shift+PageUp` | ±1 year |
 | `Enter` / `Space` | Commit the focused date |
-| `n` | Move focus to today (requires `hotkeys`) |
+| `n` | Set to now — select today and move focus to it (requires `hotkeys`) |
 
-Moving focus never commits a selection or fires `change` — only `Enter`,
-`Space`, or a click does. The grid uses a roving tabindex, so it occupies a
-single tab stop.
+The navigation keys — arrows, `Home`/`End`, `PageUp`/`PageDown` — never commit
+a selection or fire `change`; only `Enter`, `Space`, a click, or the `n`
+command commit. (`n` is a command, not navigation: it means "set to now" here
+just as it does on the `nova-input-*` inputs.) If `readonly` is set, or today
+falls outside `min`/`max`, `n` navigates to today without selecting it. The
+grid uses a roving tabindex, so it occupies a single tab stop.
 
 ### Pairing example
 

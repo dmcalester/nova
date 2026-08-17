@@ -616,12 +616,24 @@ export class NovaDatePicker extends HTMLElement {
             e.preventDefault();
             this.#commit(focus);
             break;
-         case "n":
-            if (this.hasAttribute("hotkeys")) {
-               e.preventDefault();
-               this.#setFocus(Temporal.Now.plainDateISO("UTC"));
+         case "n": {
+            if (!this.hasAttribute("hotkeys")) break;
+            e.preventDefault();
+            // `n` means "set to now" here exactly as it does on every
+            // nova-input-* component — it is a command key, not a navigation
+            // key, so it commits (and writes through to a bound input) rather
+            // than only moving focus. The arrows/Home/End/PageUp family are
+            // the navigation keys that must never commit.
+            const today = Temporal.Now.plainDateISO("UTC");
+            if (!this.readonly && this.#inRange(today)) {
+               this.#commit(today);
+            } else {
+               // Can't select it — readonly, or today is outside min/max — but
+               // navigating there is still useful, so show it without selecting.
+               this.#setFocus(today);
             }
             break;
+         }
       }
    };
 

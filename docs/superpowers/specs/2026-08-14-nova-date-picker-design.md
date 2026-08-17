@@ -148,12 +148,18 @@ page as normal — there's no popover to trap focus in for this iteration.
 | `PageUp` / `PageDown` | ±1 month (same day-of-month, clamped) |
 | `Shift+PageUp` / `Shift+PageDown` | ±1 year |
 | `Enter` / `Space` | Commit the focused date as the selection |
-| `n` (if `hotkeys`) | Jump to today (UTC calendar day — same convention as `nova-input-date`'s own now-behavior) |
+| `n` (if `hotkeys`) | Set to now — select today (UTC calendar day) and move focus to it, same convention as `nova-input-date`'s own now-behavior. Unlike the navigation keys this DOES commit and fires `change`; `n` is a command, not navigation. When `readonly`, or when today is outside `min`/`max`, it navigates without selecting. |
 
 Moving focus (arrows/Home/End/PageUp/PageDown) does **not** commit a
 selection or fire `change` by itself — only `Enter`/`Space` (or a mouse
 click) commits, consistent with the APG grid-as-picker pattern and avoiding
 spurious `change` events while browsing.
+
+`n` is deliberately outside that rule. It is a command key, not a navigation
+key, and across this library `n` means "set to now" and sets a value. Making
+the picker's `n` move focus only was an inconsistency — it left a bound
+`nova-input-date` untouched, so the calendar and the field silently
+disagreed.
 
 ## Styling
 
