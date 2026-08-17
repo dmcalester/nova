@@ -642,3 +642,46 @@ test('unparseable min reports nova-error and imposes no bound', async ({ page })
   expect(r.errors).toContain('invalid-bound');
   expect(r.value).toBe('2026-02-03');
 });
+
+test('disabled picker removes its nav buttons from the tab order', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const sr = document.querySelector('#el-disabled').shadowRoot;
+    return {
+      prev: sr.querySelector('.nav-prev').disabled,
+      next: sr.querySelector('.nav-next').disabled,
+    };
+  });
+  expect(r).toEqual({ prev: true, next: true });
+});
+
+test('disabled picker cannot be paged via its nav buttons', async ({ page }) => {
+  const label = await page.evaluate(() => {
+    const el = document.querySelector('#el-disabled');
+    el.shadowRoot.querySelector('.nav-next').click();
+    return el.shadowRoot.querySelector('.month-label').textContent;
+  });
+  expect(label).toBe('February 2026');
+});
+
+test('enabled picker keeps its nav buttons operable', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const sr = document.querySelector('#el').shadowRoot;
+    return { prev: sr.querySelector('.nav-prev').disabled, next: sr.querySelector('.nav-next').disabled };
+  });
+  expect(r).toEqual({ prev: false, next: false });
+});
+
+test('removing the disabled attribute restores nav buttons', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const el = document.querySelector('#el-disabled');
+    el.removeAttribute('disabled');
+    await new Promise((r) => requestAnimationFrame(r));
+    const sr = el.shadowRoot;
+    return {
+      prev: sr.querySelector('.nav-prev').disabled,
+      tabbable: sr.querySelectorAll('[role="gridcell"][tabindex="0"]').length,
+    };
+  });
+  // Re-enabling must also restore the grid's single tab stop.
+  expect(r).toEqual({ prev: false, tabbable: 1 });
+});

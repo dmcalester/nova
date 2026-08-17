@@ -178,6 +178,8 @@ export class NovaDatePicker extends HTMLElement {
    #view;
    #grid;
    #monthLabel;
+   #navPrev;
+   #navNext;
    /** @type {Temporal.PlainDate|null} */
    #focusDate = null;
    /** @type {HTMLElement|null} */
@@ -198,6 +200,7 @@ export class NovaDatePicker extends HTMLElement {
       prev.textContent = "‹";
       prev.setAttribute("aria-label", "Previous month");
       prev.addEventListener("click", () => this.#shiftView({ months: -1 }));
+      this.#navPrev = prev;
 
       this.#monthLabel = document.createElement("span");
       this.#monthLabel.className = "month-label";
@@ -209,6 +212,7 @@ export class NovaDatePicker extends HTMLElement {
       next.textContent = "›";
       next.setAttribute("aria-label", "Next month");
       next.addEventListener("click", () => this.#shiftView({ months: 1 }));
+      this.#navNext = next;
 
       header.append(prev, this.#monthLabel, next);
 
@@ -565,6 +569,9 @@ export class NovaDatePicker extends HTMLElement {
    }
 
    #render() {
+      this.#navPrev.disabled = this.disabled;
+      this.#navNext.disabled = this.disabled;
+
       this.#grid.replaceChildren();
       this.#renderWeekdayHeader();
 
