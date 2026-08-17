@@ -114,6 +114,11 @@ pickerSheet.replaceSync(`
     opacity: 0.4;
   }
 
+  .out-of-range {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
   .doy {
     font-size: 0.625em;
     opacity: 0.7;
@@ -164,7 +169,7 @@ export function weekdayHeaders(weekStart) {
 
 export class NovaDatePicker extends HTMLElement {
    static get observedAttributes() {
-      return ["value", "week-start", "format"];
+      return ["value", "week-start", "format", "min", "max", "disabled", "readonly"];
    }
 
    /** @type {Temporal.PlainDate|null} */
@@ -177,6 +182,7 @@ export class NovaDatePicker extends HTMLElement {
    #focusDate = null;
    /** @type {HTMLElement|null} */
    #doyBadge = null;
+   #lastReportedBound = { min: null, max: null };
 
    constructor() {
       super();
@@ -218,6 +224,12 @@ export class NovaDatePicker extends HTMLElement {
 
    connectedCallback() {
       this.#readValueAttribute();
+      // attributeChangedCallback runs before connectedCallback (both for
+      // parsed HTML and imperative setAttribute-then-append), so any
+      // invalid-bound error from the pre-connection render fired while
+      // disconnected and couldn't bubble to document listeners. Reset the
+      // dedupe here so the first post-connection render re-reports it.
+      this.#lastReportedBound = { min: null, max: null };
       this.#render();
    }
 
@@ -226,7 +238,11 @@ export class NovaDatePicker extends HTMLElement {
       if (name === "value") {
          this.#readValueAttribute();
          this.#render();
-      } else if (name === "week-start" || name === "format") {
+      } else if (
+         name === "week-start" || name === "format" ||
+         name === "min" || name === "max" ||
+         name === "disabled" || name === "readonly"
+      ) {
          this.#render();
       }
    }
@@ -240,6 +256,55 @@ export class NovaDatePicker extends HTMLElement {
    get format() {
       const f = this.getAttribute("format");
       return f === "ordinal" || f === "both" ? f : "gregorian";
+   }
+
+   /** @returns {boolean} */
+   get disabled() {
+      return this.hasAttribute("disabled");
+   }
+
+   /** @returns {boolean} */
+   get readonly() {
+      return this.hasAttribute("readonly");
+   }
+
+   /**
+    * Parse a bound attribute. Reports once per bad value and treats an
+    * unparseable bound as absent rather than blocking all selection.
+    *
+    * @param {"min"|"max"} which
+    * @returns {Temporal.PlainDate|null}
+    */
+   #bound(which) {
+      const raw = this.getAttribute(which);
+      if (!raw) return null;
+      const pd = parseAnyDate(raw.trim());
+      if (!pd) {
+         if (this.#lastReportedBound[which] !== raw) {
+            this.#lastReportedBound[which] = raw;
+            reportNovaError(
+               this,
+               "invalid-bound",
+               `nova-date-picker: cannot parse ${which}="${raw}" as a date`,
+               { attr: which, value: raw },
+            );
+         }
+         return null;
+      }
+      this.#lastReportedBound[which] = null;
+      return pd;
+   }
+
+   /**
+    * @param {Temporal.PlainDate} date
+    * @returns {boolean} true when the date may be selected
+    */
+   #inRange(date) {
+      const min = this.#bound("min");
+      if (min && Temporal.PlainDate.compare(date, min) < 0) return false;
+      const max = this.#bound("max");
+      if (max && Temporal.PlainDate.compare(date, max) > 0) return false;
+      return true;
    }
 
    /** @returns {string} "YYYY-MM-DD", or "" when nothing is selected */
@@ -365,6 +430,7 @@ export class NovaDatePicker extends HTMLElement {
 
    #onKeyDown = (e) => {
       if (e.target.getAttribute?.("role") !== "gridcell") return;
+      if (this.disabled) return;
       const focus = this.#effectiveFocusDate();
 
       switch (e.key) {
@@ -430,6 +496,8 @@ export class NovaDatePicker extends HTMLElement {
     * @param {Temporal.PlainDate} date
     */
    #commit(date) {
+      if (this.disabled || this.readonly) return;
+      if (!this.#inRange(date)) return;
       this.#focusDate = date;
       if (this.#value && Temporal.PlainDate.compare(this.#value, date) === 0) {
          this.#render();
@@ -518,7 +586,11 @@ export class NovaDatePicker extends HTMLElement {
             const cell = document.createElement("div");
             cell.setAttribute("role", "gridcell");
             cell.dataset.date = iso;
-            cell.tabIndex = iso === focusStr ? 0 : -1;
+            if (!this.#inRange(date)) {
+               cell.setAttribute("aria-disabled", "true");
+               cell.classList.add("out-of-range");
+            }
+            cell.tabIndex = !this.disabled && iso === focusStr ? 0 : -1;
             if (date.month !== this.#view.month) cell.classList.add("outside");
             if (selected === iso) cell.setAttribute("aria-selected", "true");
             this.#fillCell(cell, date);
@@ -527,7 +599,7 @@ export class NovaDatePicker extends HTMLElement {
          this.#grid.appendChild(row);
       }
 
-      if (!this.#grid.querySelector('[role="gridcell"][tabindex="0"]')) {
+      if (!this.disabled && !this.#grid.querySelector('[role="gridcell"][tabindex="0"]')) {
          const first = this.#grid.querySelector(
             '[role="gridcell"]:not(.outside)',
          );

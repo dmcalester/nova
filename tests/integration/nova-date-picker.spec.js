@@ -503,3 +503,142 @@ test('DOY badge does not accumulate across re-renders or format switches', async
     afterPaging: 1, afterBoth: 0, backToOrdinal: 1, afterGregorian: 0,
   });
 });
+
+test('out-of-range days stay visible but are marked disabled', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el-bounds');
+    const before = el.shadowRoot.querySelector('[data-date="2026-02-03"]');
+    const inside = el.shadowRoot.querySelector('[data-date="2026-02-10"]');
+    return {
+      beforeExists: before !== null,
+      beforeText: before.textContent,
+      beforeDisabled: before.getAttribute('aria-disabled'),
+      insideDisabled: inside.getAttribute('aria-disabled'),
+    };
+  });
+  expect(r.beforeExists).toBe(true);
+  expect(r.beforeText).toBe('3');
+  expect(r.beforeDisabled).toBe('true');
+  expect(r.insideDisabled).toBe(null);
+});
+
+test('clicking a below-min day does not select it', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el-bounds');
+    let fired = 0;
+    el.addEventListener('change', () => fired++);
+    el.shadowRoot.querySelector('[data-date="2026-02-03"]').click();
+    return { value: el.value, fired };
+  });
+  expect(r.value).toBe('2026-02-09');
+  expect(r.fired).toBe(0);
+});
+
+test('clicking an above-max day does not select it', async ({ page }) => {
+  const value = await page.evaluate(() => {
+    const el = document.querySelector('#el-bounds');
+    el.shadowRoot.querySelector('[data-date="2026-02-25"]').click();
+    return el.value;
+  });
+  expect(value).toBe('2026-02-09');
+});
+
+test('clicking an in-range day still works with bounds set', async ({ page }) => {
+  const value = await page.evaluate(() => {
+    const el = document.querySelector('#el-bounds');
+    el.shadowRoot.querySelector('[data-date="2026-02-12"]').click();
+    return el.value;
+  });
+  expect(value).toBe('2026-02-12');
+});
+
+test('Enter on an out-of-range focused day does not commit', async ({ page }) => {
+  await pressInGrid(page, 'ArrowLeft', '#el-bounds'); // 02-08
+  await page.keyboard.press('ArrowLeft'); // 02-07
+  await page.keyboard.press('ArrowLeft'); // 02-06
+  await page.keyboard.press('ArrowLeft'); // 02-05 (== min, allowed)
+  await page.keyboard.press('ArrowLeft'); // 02-04 (out of range)
+  await page.keyboard.press('Enter');
+  expect(await getVal(page, '#el-bounds')).toBe('2026-02-09');
+});
+
+test('min boundary itself is selectable (inclusive)', async ({ page }) => {
+  const value = await page.evaluate(() => {
+    const el = document.querySelector('#el-bounds');
+    el.shadowRoot.querySelector('[data-date="2026-02-05"]').click();
+    return el.value;
+  });
+  expect(value).toBe('2026-02-05');
+});
+
+test('max boundary itself is selectable (inclusive)', async ({ page }) => {
+  const value = await page.evaluate(() => {
+    const el = document.querySelector('#el-bounds');
+    el.shadowRoot.querySelector('[data-date="2026-02-20"]').click();
+    return el.value;
+  });
+  expect(value).toBe('2026-02-20');
+});
+
+test('paging past the bounds is still allowed (only selection is bounded)', async ({ page }) => {
+  await page.evaluate(() => {
+    document.querySelector('#el-bounds').shadowRoot.querySelector('.nav-next').click();
+  });
+  expect(await monthLabel(page, '#el-bounds')).toBe('March 2026');
+});
+
+test('disabled picker ignores clicks', async ({ page }) => {
+  const value = await page.evaluate(() => {
+    const el = document.querySelector('#el-disabled');
+    el.shadowRoot.querySelector('[data-date="2026-02-17"]').click();
+    return el.value;
+  });
+  expect(value).toBe('2026-02-09');
+});
+
+test('disabled picker takes no cell out of the tab order', async ({ page }) => {
+  const n = await page.evaluate(() => document.querySelector('#el-disabled')
+    .shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length);
+  expect(n).toBe(0);
+});
+
+test('readonly picker ignores clicks but stays focusable', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('#el-readonly');
+    el.shadowRoot.querySelector('[data-date="2026-02-17"]').click();
+    return {
+      value: el.value,
+      focusable: el.shadowRoot.querySelectorAll('[role="gridcell"][tabindex="0"]').length,
+    };
+  });
+  expect(r.value).toBe('2026-02-09');
+  expect(r.focusable).toBe(1);
+});
+
+test('readonly picker allows focus movement but not commit', async ({ page }) => {
+  await pressInGrid(page, 'ArrowRight', '#el-readonly');
+  await page.keyboard.press('Enter');
+  const r = await page.evaluate(() => ({
+    value: document.querySelector('#el-readonly').value,
+    focus: document.querySelector('#el-readonly').shadowRoot
+      .querySelector('[role="gridcell"][tabindex="0"]').dataset.date,
+  }));
+  expect(r.focus).toBe('2026-02-10');
+  expect(r.value).toBe('2026-02-09');
+});
+
+test('unparseable min reports nova-error and imposes no bound', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const errors = [];
+    document.addEventListener('nova-error', (e) => errors.push(e.detail.code));
+    const el = document.createElement('nova-date-picker');
+    el.setAttribute('value', '2026-02-09');
+    el.setAttribute('min', 'garbage');
+    document.body.append(el);
+    await new Promise((r) => requestAnimationFrame(r));
+    el.shadowRoot.querySelector('[data-date="2026-02-03"]').click();
+    return { value: el.value, errors };
+  });
+  expect(r.errors).toContain('invalid-bound');
+  expect(r.value).toBe('2026-02-03');
+});
