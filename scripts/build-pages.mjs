@@ -6,9 +6,10 @@ const DIST = "dist";
 const TMP = "scripts/.tmp";
 
 const JS_ENTRIES = [
-   "js/nova-temporal/nova-datetime.js",
-   "js/nova-temporal/nova-duration.js",
-   "js/nova-temporal/nova-temporal-group.js",
+   "js/nova-temporal/nova-input-datetime.js",
+   "js/nova-temporal/nova-input-ordinal-date.js",
+   "js/nova-temporal/nova-input-duration.js",
+   "js/nova-temporal/nova-input-temporal-group.js",
 ];
 
 const CSS_ENTRIES = [

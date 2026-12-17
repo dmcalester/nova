@@ -38,8 +38,8 @@ Nova targets browsers that ship [TC39 Temporal](https://tc39.es/proposal-tempora
 - Edge 144+
 - Firefox 139+
 - Opera 128+
-
-Safari is not yet supported — Temporal is still rolling out there.
+- Safari 27.3+
+- Ladybird Alpha
 
 ## Quick Start
 
