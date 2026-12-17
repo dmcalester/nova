@@ -2,7 +2,7 @@
 
 Custom elements for date, time, duration, and datetime input — built on the [Temporal API](https://tc39.es/proposal-temporal/docs/) for nanosecond-precision UTC operations. ISO 8601 strings are the boundary format (HTML attributes, form submission, serialization); `Temporal.*` objects are the programmatic currency for in-memory work and helper composition.
 
-Requires Temporal API support (Chrome 144+, Firefox 139+) or a polyfill.
+Requires Temporal API support (Chrome 144+, Firefox 139+, Safari 27.3+, Ladybird Alpha) or a polyfill.
 
 ## Audience
 
